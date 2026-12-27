@@ -104,6 +104,7 @@ export function createMelodyMirrorStore (
 
       for ( let i = 0; i < melody.length; i++ ) {
         const note = melody[i];
+        if ( !note ) continue;
         playingIndex.value = i; // Update index to trigger UI highlighting
 
         // Play audio

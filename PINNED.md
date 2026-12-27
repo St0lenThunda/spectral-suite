@@ -16,6 +16,7 @@
 - Completed `[P0]` fixes: `App.vue` idle RAF/buffer reuse, `FrequencyFlow` buffer reuse, shared `createAudioContext()`, and `TonnetzModule.vue` `matchedPath` typing (`vue-tsc -b` and Vitest pass).
 - Added unit tests for `PitchNodePool.ts` (92.85% lines) and `SongDatabase.ts` (61.05% lines); all 24 test files (172 tests) pass with 82.93% overall line coverage.
 - Split all 16 source files exceeding 500 lines into focused components and composables; zero files >= 500 lines remain in `apps/tonic/src` or `packages/core/src`.
+- Added `.netlifyignore`, pre-allocated `pitch-processor.ts` worklet buffers, reused typed arrays in `usePolyPitch.ts`, `EngineSettings.vue`, and `TrackInputPanel.vue`, and added worklet unit tests (`25` test files, `176` tests passing, `84.02%` line coverage).
 
 ## What's Next
 - [ ] [P1] Install Windows Visual Studio Build Tools + WebView2 (for Windows builds)

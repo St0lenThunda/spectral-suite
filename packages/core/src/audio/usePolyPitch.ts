@@ -1,4 +1,4 @@
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, onMounted, onUnmounted, watch } from 'vue';
 import { Note } from 'tonal';
 import { useAudioEngine } from './useAudioEngine';
 import { sensitivityThreshold } from '../config/sensitivity';
@@ -23,19 +23,33 @@ export function usePolyPitch ( config: { threshold?: number; maxNotes?: number }
   const MAX_NOTES = config.maxNotes ?? 6; // Typical guitar limit
 
   let animationId: number | null = null;
+  let freqDataBuffer: Float32Array<ArrayBuffer> | null = null;
+
+  const stopAnalyze = () => {
+    if ( animationId !== null ) {
+      cancelAnimationFrame( animationId );
+      animationId = null;
+    }
+  };
 
   const analyze = () => {
-    if ( isCanceled.value ) return;
+    if ( isCanceled.value || !isInitialized.value ) {
+      stopAnalyze();
+      return;
+    }
 
     const analyser = getAnalyser();
     const context = getContext();
-    if ( !analyser || !context || !isInitialized.value ) {
+    if ( !analyser || !context ) {
       animationId = requestAnimationFrame( analyze );
       return;
     }
 
     const bufferLength = analyser.frequencyBinCount;
-    const dataArray = new Float32Array( bufferLength );
+    if ( !freqDataBuffer || freqDataBuffer.length !== bufferLength ) {
+      freqDataBuffer = new Float32Array( bufferLength );
+    }
+    const dataArray = freqDataBuffer;
     analyser.getFloatFrequencyData( dataArray );
 
     const nyquist = context.sampleRate / 2;
@@ -158,13 +172,21 @@ export function usePolyPitch ( config: { threshold?: number; maxNotes?: number }
     return stable;
   };
 
+  watch( isInitialized, ( ready ) => {
+    if ( ready && !isCanceled.value ) {
+      if ( animationId === null ) analyze();
+    } else {
+      stopAnalyze();
+    }
+  } );
+
   onMounted( () => {
-    analyze();
+    if ( isInitialized.value ) analyze();
   } );
 
   onUnmounted( () => {
     isCanceled.value = true;
-    if ( animationId ) cancelAnimationFrame( animationId );
+    stopAnalyze();
   } );
 
   return {

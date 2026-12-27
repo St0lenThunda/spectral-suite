@@ -33,6 +33,8 @@ const {
   getAnalyser: getMicAnalyser
 } = useAudioRecorder();
 
+let waveformBuffer: Uint8Array<ArrayBuffer> | null = null;
+
 const drawWaveform = () => {
   const canvas = waveformCanvas.value;
   const analyser = getMicAnalyser();
@@ -48,7 +50,10 @@ const drawWaveform = () => {
   ctx.scale( dpr, dpr );
 
   const bufferLength = analyser.frequencyBinCount;
-  const dataArray = new Uint8Array( bufferLength );
+  if ( !waveformBuffer || waveformBuffer.length !== bufferLength ) {
+    waveformBuffer = new Uint8Array( bufferLength );
+  }
+  const dataArray = waveformBuffer;
   analyser.getByteTimeDomainData( dataArray );
 
   ctx.clearRect( 0, 0, rect.width, rect.height );

@@ -26,12 +26,16 @@ const {
 
 const inputLevel = ref( 0 );
 let animationFrame: number = 0;
+let meterBuffer: Uint8Array<ArrayBuffer> | null = null;
 
 const updateMeter = () => {
   const analyser = getAnalyser();
   if ( analyser ) {
     const bufferLength = analyser.frequencyBinCount;
-    const dataArray = new Uint8Array( bufferLength );
+    if ( !meterBuffer || meterBuffer.length !== bufferLength ) {
+      meterBuffer = new Uint8Array( bufferLength );
+    }
+    const dataArray = meterBuffer;
     analyser.getByteTimeDomainData( dataArray );
 
     let sum = 0;

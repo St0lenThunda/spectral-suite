@@ -2,6 +2,31 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.3.1] - 2026-12-26
+
+### 🧱 Refactor & Performance
+- **500-Line Modularization**: Split all 16 oversized files (`TonnetzModule.vue`, `AtlasModule.vue`, `TonnetzLattice.vue`, `TrackTracerModule.vue`, `HarmonicOrbitModule.vue`, `ChordForgeModule.vue`, `SynthEngine.ts`, `SampleManager.ts`, `Fretboard.vue`, `lessons.ts`, etc.) into focused modules under 500 lines.
+- **Zero-Allocation Loops**: Pre-allocated typed arrays in `pitch-processor.ts`, `usePolyPitch.ts`, `GlobalStatusBar.vue`, `EngineSettings.vue`, `TrackInputPanel.vue`, and `03-frequencyflow`, and stopped idle `requestAnimationFrame` polling.
+- **Shared AudioContext Helper**: Extracted `createAudioContext()` to remove duplicated `webkitAudioContext` fallbacks.
+- **Deploy Hygiene**: Added `.netlifyignore` excluding `apps/tonic/src-tauri/target/`.
+
+### 🧪 Testing
+- Added unit tests for `PitchNodePool.ts`, `SongDatabase.ts`, `pitch-processor.ts`, and `transient-processor.ts` (`25` test files, `176` tests passing, `84.02%` line coverage).
+
+## [1.3.0] - 2026-12-26
+
+### 🚀 Features
+- **Tauri v2 Desktop**: Initialized `apps/tonic/src-tauri/` (`com.spectralsuite.app`), built macOS `.app` and `.dmg`.
+- **Output-Only & Loopback Audio**: Added `NotFoundError` output-only fallback and `BlackHole` virtual loopback detection/feedback guard in `AudioEngine` and `useAudioEngine`.
+- **3-Panel Orbit ↔ Tonnetz Bridge**: Added `OrbitTonnetzBridge.vue` with bidirectional chord sync and verbose relationship explanations.
+- **Background Audio Indicator**: Added `useActiveAudioSources.ts` so Pocket Engine playback shows across tool switches.
+- **Progression Ledger Reset**: Added **Reset** button in `TonnetzModule.vue`.
+
+### 🛠️ Fixes
+- Fixed clipped scroll containers in `SettingsModal.vue` and `LocalSettingsDrawer.vue`.
+- Fixed enharmonic key mapping (`Gb`, `Db`, `D#`, `G#`, `A#`) in `useHarmonicTheory.ts` and `onActivated` lifecycle in `TonnetzModule.vue`.
+- Fixed pre-existing `vue-tsc` and unit test failures in legacy apps and core.
+
 ## [1.2.0] - 2026-03-20
 
 ### 🧱 Stability & Architecture (Migrated from TODO)

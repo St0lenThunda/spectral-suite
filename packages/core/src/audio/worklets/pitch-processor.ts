@@ -13,6 +13,9 @@ declare const sampleRate: number;
 class PitchProcessor extends AudioWorkletProcessor {
   private _bufferSize: number = 4096;
   private _buffer: Float32Array;
+  private _scratchBuffer: Float32Array;
+  private _downsampleBuffer: Float32Array | null = null;
+  private _nsdfBuffer: Float32Array;
   private _bufferIndex: number = 0;
 
   // MPM Constants
@@ -32,6 +35,8 @@ class PitchProcessor extends AudioWorkletProcessor {
   constructor(options?: any) {
     super();
     this._buffer = new Float32Array(this._bufferSize);
+    this._scratchBuffer = new Float32Array(this._bufferSize);
+    this._nsdfBuffer = new Float32Array(this._bufferSize);
     this._sampleRate = typeof sampleRate !== 'undefined' ? sampleRate : 44100;
 
     if (options && options.processorOptions && options.processorOptions.sharedBuffer) {
@@ -79,10 +84,9 @@ class PitchProcessor extends AudioWorkletProcessor {
     // Sometimes these harmonics are louder than the base note, confusing the detector (e.g., detecting E2 as E3).
     // A Low Pass filter gently reduces volume of high frequencies, making the base note clearer.
     if ( this._useLowPass ) {
-      // Create a snapshot so we don't mess up the circular buffer for next frame
-      const analysisBuffer = new Float32Array( this._bufferSize );
-      analysisBuffer.set( buffer );
-      buffer = analysisBuffer; 
+      // Copy into pre-allocated scratch buffer so we don't mutate the circular buffer
+      this._scratchBuffer.set( buffer );
+      buffer = this._scratchBuffer;
 
       // "Alpha" controls how heavy the filtering is.
       // 0.15 is roughly a 1000Hz cutoff. Frequencies above this start getting quiet.
@@ -111,7 +115,10 @@ class PitchProcessor extends AudioWorkletProcessor {
 
     if ( this._downsample > 1 ) {
       const newLen = Math.floor( buffer.length / this._downsample );
-      const downsampled = new Float32Array( newLen );
+      if ( !this._downsampleBuffer || this._downsampleBuffer.length !== newLen ) {
+        this._downsampleBuffer = new Float32Array( newLen );
+      }
+      const downsampled = this._downsampleBuffer;
 
       // "Decimation": Taking every Nth sample
       for ( let i = 0; i < newLen; i++ ) {
@@ -174,7 +181,12 @@ class PitchProcessor extends AudioWorkletProcessor {
 
   private normalizedSquareDifference ( audioBuffer: Float32Array ): Float32Array {
     const len = audioBuffer.length;
-    const nsdf = new Float32Array( len );
+    if ( this._nsdfBuffer.length !== len ) {
+      this._nsdfBuffer = new Float32Array( len );
+    } else {
+      this._nsdfBuffer.fill( 0 );
+    }
+    const nsdf = this._nsdfBuffer;
 
     // We search for lags up to half the buffer size (detect down to ~10Hz with 4096 buffer)
     // Optimization: No need to calculate full lag if we only care about reasonable pitch range.

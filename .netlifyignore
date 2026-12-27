@@ -1,0 +1,6 @@
+apps/tonic/src-tauri/target/
+node_modules/
+apps/*/dist/
+coverage/
+docs/.vitepress/cache/
+.git/

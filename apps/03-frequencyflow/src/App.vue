@@ -75,23 +75,21 @@ const toggleFreeze = () => {
   isFrozen.value = !isFrozen.value;
 };
 
+let reusableFreqBuffer: Uint8Array<ArrayBuffer> | null = null;
+
 const render = () => {
   if ( osc ) osc.draw();
   if ( spec ) spec.draw();
   
   const analyser = getAnalyser();
   if ( analyser ) {
-    const data = new Uint8Array( analyser.frequencyBinCount );
+    if ( !reusableFreqBuffer || reusableFreqBuffer.length !== analyser.frequencyBinCount ) {
+      reusableFreqBuffer = new Uint8Array( analyser.frequencyBinCount );
+    }
+    const data = reusableFreqBuffer;
     analyser.getByteFrequencyData( data );
     const nyquist = analyser.context.sampleRate / 2;
     if ( mag ) mag.draw( data, nyquist, data.length, frozenData.value, scaleMode.value, peakHoldData.value, showInstrumentLabels.value, INSTRUMENT_RANGES, showHarmonics.value, dominantFreq.value );
-  }
-  
-
-  // Detect dominant frequency
-  if ( analyser ) {
-    const data = new Uint8Array( analyser.frequencyBinCount );
-    analyser.getByteFrequencyData( data );
 
     // Update Peak Hold
     if ( !peakHoldData.value ) {
@@ -116,7 +114,6 @@ const render = () => {
       }
     }
     if ( maxVal > 50 ) {
-      const nyquist = analyser.context.sampleRate / 2;
       dominantFreq.value = Math.round( ( maxIdx / data.length ) * nyquist );
       dominantNote.value = getNoteFromFreq( dominantFreq.value );
 

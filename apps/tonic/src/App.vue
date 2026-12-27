@@ -1,13 +1,22 @@
 <script setup lang="ts">
-import { ref, onMounted, computed, watch, onUnmounted, defineAsyncComponent, h } from 'vue'
+import { ref, onMounted, computed, watch, defineAsyncComponent, h } from 'vue'
+import { type Lesson } from './modules/academy/lessons';
+import { ALL_TOOLS, DEFAULT_ENABLED_TOOLS } from './data/toolsRegistry';
+import GlobalNav from './components/GlobalNav.vue';
+import GlobalStatusBar from './components/GlobalStatusBar.vue';
+import ToolManualOverlay from './components/ToolManualOverlay.vue';
+import IntelligenceButton from './components/IntelligenceButton.vue';
+import SettingsModal from './components/settings/SettingsModal.vue';
+import ToastContainer from './components/ToastContainer.vue';
+import { useAudioEngine, StorageService } from '@spectralsuite/core'
+import { useDiagnosticToasts } from './composables/useDiagnosticToasts';
+import { useNavLayout } from './composables/useNavLayout';
+import { useActiveAudioSources } from './composables/useActiveAudioSources';
+import { useAcademyStore } from './stores/useAcademyStore';
 
 /**
  * LoadingSpinner — Rendered while any async module chunk is being fetched.
  * Defined as a render function so we don't need a separate .vue file.
- * 
- * Now safe to use because we removed <KeepAlive> — the conflict was
- * specifically between loadingComponent's async wrapper + KeepAlive's
- * activate/deactivate lifecycle.
  */
 const LoadingSpinner = {
   render() {
@@ -29,7 +38,7 @@ const LoadingSpinner = {
 const asyncModule = (loader: () => Promise<any>) => defineAsyncComponent({
   loader,
   loadingComponent: LoadingSpinner,
-  delay: 200  // Only show spinner if chunk takes > 200ms
+  delay: 200
 })
 
 const AuraTuneModule = asyncModule(() => import('./modules/auratune/AuraTuneModule.vue'));
@@ -47,16 +56,6 @@ const BendTrainerModule = asyncModule(() => import('./modules/bendtrainer/BendTr
 const AcademyModule = asyncModule(() => import('./modules/academy/AcademyModule.vue'));
 const LessonRunner = asyncModule(() => import('./modules/academy/LessonRunner.vue'));
 const AtlasModule = asyncModule(() => import('./modules/atlas/AtlasModule.vue'));
-import { type Lesson } from './modules/academy/lessons';
-import ToolManualOverlay from './components/ToolManualOverlay.vue';
-import IntelligenceButton from './components/IntelligenceButton.vue';
-import SettingsModal from './components/settings/SettingsModal.vue';
-import ToastContainer from './components/ToastContainer.vue';
-import { useAudioEngine, StorageService } from '@spectralsuite/core'
-import { useDiagnosticToasts } from './composables/useDiagnosticToasts';
-import { useNavLayout } from './composables/useNavLayout';
-import { useActiveAudioSources } from './composables/useActiveAudioSources';
-import { useAcademyStore } from './stores/useAcademyStore';
 
 // Enable global diagnostic toast notifications
 useDiagnosticToasts();
@@ -66,11 +65,9 @@ const { showNavs } = useNavLayout();
 const currentModule = ref( 'dashboard' )
 const activeLesson = ref<Lesson | null>( null )
 const academyStore = useAcademyStore();
-const { isInitialized, isOutputOnly, isLoopbackActive, activeConsumers, inputGain, setGain, getAnalyser } = useAudioEngine()
+const { isInitialized, isOutputOnly, isLoopbackActive, activeConsumers, inputGain, setGain } = useAudioEngine()
 const { activeSources, isToolProducingAudio } = useActiveAudioSources()
 const currentTool = computed( () => ALL_TOOLS.find( t => t.id === currentModule.value ) || null )
-const volumeLevel = ref( 0 )
-let rafId: number | null = null
 
 // Modal State
 const showSettingsModal = ref( false );
@@ -82,128 +79,7 @@ const openSettings = ( tab: string = 'platform' ) => {
   showSettingsModal.value = true;
 };
 
-const ALL_TOOLS = [
-  {
-    id: 'auratune',
-    name: 'AuraTune',
-    description: 'Immersive reactive visualizer for melodic exploration and visual performance.',
-    icon: '🎵',
-    color: 'from-sky-500 to-blue-600'
-  },
-
-  {
-    id: 'chordcapture',
-    name: 'Session View',
-    description: 'Real-time harmonic recognition, editing, and analysis flow.',
-    icon: '🎸',
-    color: 'from-indigo-500 to-purple-600'
-  },
-  {
-    id: 'pocketengine',
-    name: 'Pocket Engine',
-    description: 'Rhythm & timing diagnostic. Master your internal clock.',
-    icon: '⏱️',
-    color: 'from-rose-500 to-orange-600'
-  },
-  {
-    id: 'frequencyflow',
-    name: 'Frequency Flow',
-    description: 'Engineering-grade spectral analysis. See the physics of your sound.',
-    icon: '🌊',
-    color: 'from-cyan-500 to-blue-600'
-  },
-  {
-    id: 'tracktracer',
-    name: 'TrackTracer',
-    description: 'Forensic song deconstruction. Extract BPM, Key, and structural DNA from audio files.',
-    icon: '🧪',
-    color: 'from-blue-600 to-cyan-500'
-  },
-
-  {
-    id: 'harmonicorbit',
-    name: 'Harmonic Orbit',
-    description: 'Explore the colorful world of Musical Families on the Harmony Wheel.',
-    icon: '🪐',
-    color: 'from-indigo-600 to-sky-500'
-  },
-  {
-    id: 'tonnetz',
-    name: 'Tonnetz Lab',
-    description: 'Neo-Riemannian tone network. Explore triads as geometric triangles.',
-    icon: '🔺',
-    color: 'from-violet-600 to-indigo-500'
-  },
-  {
-    id: 'melodymirror',
-    name: 'Melody Mirror',
-    description: 'Ear training game. Listen to melodies and play them back.',
-    icon: '👂',
-    color: 'from-emerald-500 to-teal-600'
-  },
-  {
-    id: 'resonancelab',
-    name: 'Resonance Lab',
-    description: 'Forensic frequency analysis. Discover and mirror the physical resonance of objects.',
-    icon: '💎',
-    color: 'from-emerald-400 to-cyan-500'
-  },
-  {
-    id: 'bendtrainer',
-    name: 'Pitch Stairway',
-    description: 'Precision pitch practice. Master half, full, and blues bends to heaven.',
-    icon: '🪜',
-    color: 'from-amber-500 to-orange-700'
-  },
-  {
-    id: 'atlas',
-    name: 'Project Atlas',
-    description: 'Explore the source code, dependencies, and master the Spectral Suite architecture.',
-    icon: '📂',
-    color: 'from-indigo-600 to-blue-800'
-  },
-  {
-    id: 'academy',
-    name: 'Spectral Academy',
-    description: 'Interactive music theory lessons. Learn via active performance.',
-    icon: '🎓',
-    color: 'from-emerald-600 to-green-500'
-  }
-]
-
-const enabledTools = ref<Record<string, boolean>>( {
-  auratune: true,
-  scalesleuth: true,
-  chordcapture: true,
-  pocketengine: true,
-  frequencyflow: true,
-  tracktracer: true,
-  harmonicorbit: true,
-  tonnetz: true,
-  chordforge: true,
-  melodymirror: true,
-  resonancelab: true,
-  bendtrainer: true,
-  atlas: true,
-  academy: false
-} )
-
-// Volume Monitoring Logic
-const updateVolume = () => {
-  const analyser = getAnalyser()
-  if ( analyser && isInitialized.value ) {
-    const dataArray = new Uint8Array( analyser.frequencyBinCount )
-    analyser.getByteFrequencyData( dataArray )
-
-    let sum = 0
-    for ( let i = 0; i < dataArray.length; i++ ) {
-      sum += dataArray[i]!
-    }
-    const average = sum / dataArray.length
-    volumeLevel.value = Math.min( 100, ( average / 128 ) * 100 )
-  }
-  rafId = requestAnimationFrame( updateVolume )
-}
+const enabledTools = ref<Record<string, boolean>>( { ...DEFAULT_ENABLED_TOOLS } )
 
 // Persistence logic
 onMounted( () => {
@@ -211,11 +87,6 @@ onMounted( () => {
   if ( saved ) {
     enabledTools.value = { ...enabledTools.value, ...saved }
   }
-  updateVolume()
-} )
-
-onUnmounted( () => {
-  if ( rafId ) cancelAnimationFrame( rafId )
 } )
 
 watch( enabledTools, ( val ) => {
@@ -232,10 +103,10 @@ const toggleTool = ( id: string ) => {
   }
 }
 
-const handleGainChange = ( event: Event ) => {
-  const value = parseFloat( ( event.target as HTMLInputElement ).value )
-  setGain( value )
-}
+const selectToolFromBar = ( toolId: string ) => {
+  openedTonnetzFromOrbit.value = false;
+  currentModule.value = toolId;
+};
 </script>
 
 <template>
@@ -246,86 +117,19 @@ const handleGainChange = ( event: Event ) => {
       <div class="absolute bottom-[-5%] right-[-5%] w-[600px] h-[600px] bg-sky-500/10 blur-[100px] rounded-full"></div>
     </div>
 
-    <!-- Main Navigation Ribbon -->
-    <nav
-      class="fixed top-0 left-0 right-0 h-16 bg-spectral-950/50 border-b border-white/5 backdrop-blur-md flex items-center px-8 z-50 transition-transform duration-500 ease-out will-change-transform"
-      :class="showNavs ? 'translate-y-0' : '-translate-y-full'"
-    >
-      <div
-        class="flex items-center gap-3 cursor-pointer"
-        @click="currentModule = 'dashboard'"
-      >
-        <img
-          src="/favicon.webp"
-          alt="Spectral Suite Logo"
-          class="w-8 h-8 rounded-lg shadow-lg shadow-indigo-500/20"
-        />
-        <h1 class="font-bold text-xl tracking-tighter text-white uppercase">SPECTRAL <span
-            class="text-indigo-400 font-black"
-          >SUITE</span></h1>
-      </div>
-
-      <!-- Active / Running Tool Indicator -->
-      <div
-        v-if=" currentTool "
-        class="ml-4 hidden sm:flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-white/5 border border-white/10"
-      >
-        <span
-          class="w-2 h-2 rounded-full shrink-0"
-          :class="activeConsumers > 0 || isInitialized
-            ? (isOutputOnly ? 'bg-amber-400 animate-pulse' : (isLoopbackActive ? 'bg-sky-400 animate-pulse' : 'bg-emerald-400 animate-pulse'))
-            : 'bg-slate-500'"
-          :title="activeConsumers > 0 || isInitialized ? 'Tool running' : 'Tool standby'"
-        ></span>
-        <span class="text-sm leading-none">{{ currentTool.icon }}</span>
-        <span class="text-[10px] font-black uppercase tracking-[0.18em] text-white">{{ currentTool.name }}</span>
-      </div>
-
-      <!-- Background Audio Source Badges (e.g. Pocket Engine playing while on another tool) -->
-      <div
-        v-for=" source in activeSources "
-        :key="source.id"
-        v-show="currentModule !== source.id"
-        class="ml-2 hidden md:flex items-center gap-2 pl-3 pr-1.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/40"
-      >
-        <button
-          type="button"
-          @click="currentModule = source.id"
-          class="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-rose-200 hover:text-white transition-colors"
-          :title="`Audio playing from ${source.name} — click to open`"
-        >
-          <span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span>
-          <span>{{ source.icon }}</span>
-          <span>{{ source.name }}</span>
-          <span v-if="source.detail" class="text-rose-300/80 font-mono">· {{ source.detail }}</span>
-        </button>
-        <button
-          type="button"
-          @click="source.stop()"
-          class="w-5 h-5 rounded-full bg-rose-500/20 hover:bg-rose-500 text-rose-200 hover:text-white flex items-center justify-center text-[9px] transition-colors"
-          :title="`Stop ${source.name}`"
-          :aria-label="`Stop ${source.name}`"
-        >■</button>
-      </div>
-
-      <div class="ml-auto flex gap-6">
-        <button
-          @click="currentModule = 'dashboard'"
-          class="text-[10px] font-black uppercase tracking-[0.2em] transition-all"
-          :class="currentModule === 'dashboard' ? 'text-white' : 'text-slate-500 hover:text-slate-300'"
-        >Tonic</button>
-        <button
-          v-if=" enabledTools.academy "
-          @click="currentModule = 'academy'"
-          class="text-[10px] font-black uppercase tracking-[0.2em] transition-all"
-          :class="currentModule === 'academy' ? 'text-white' : 'text-slate-500 hover:text-slate-300'"
-        >Academy</button>
-        <button
-          @click="openSettings( 'platform' )"
-          class="text-[10px] font-black uppercase tracking-[0.2em] transition-all text-slate-500 hover:text-slate-300"
-        >Settings</button>
-      </div>
-    </nav>
+    <GlobalNav
+      :show-navs="showNavs"
+      :current-module="currentModule"
+      :current-tool="currentTool"
+      :academy-enabled="!!enabledTools.academy"
+      :active-consumers="activeConsumers"
+      :is-initialized="isInitialized"
+      :is-output-only="isOutputOnly"
+      :is-loopback-active="isLoopbackActive"
+      :active-sources="activeSources"
+      @navigate="( id: string ) => currentModule = id"
+      @open-settings="openSettings"
+    />
 
     <!-- App Content Wrapper -->
     <main class="relative z-10 pt-24 pb-32 max-w-7xl mx-auto px-6">
@@ -409,8 +213,8 @@ const handleGainChange = ( event: Event ) => {
 
       <!-- MODULE VIEWS -->
       <AuraTuneModule
-          v-if=" currentModule === 'auratune' && enabledTools.auratune "
-          @back="currentModule = 'dashboard'"
+        v-if=" currentModule === 'auratune' && enabledTools.auratune "
+        @back="currentModule = 'dashboard'"
         @open-settings="openSettings( 'engine' )"
       />
       <ScaleSleuthModule
@@ -495,12 +299,9 @@ const handleGainChange = ( event: Event ) => {
 
       <!-- Global Toast Notifications -->
       <ToastContainer />
-
-      <!-- ACADEMY OVERLAY MOVED -->
     </main>
 
     <!-- ACADEMY OVERLAY (Persistent Lesson Runner) -->
-    <!-- Moved outside <main> to avoid z-index stacking context issues with Footer -->
     <transition
       enter-active-class="transform transition duration-500 ease-out"
       enter-from-class="-translate-x-full opacity-0"
@@ -524,119 +325,20 @@ const handleGainChange = ( event: Event ) => {
       </div>
     </transition>
 
-    <!-- Persistent Global Status Bar -->
-    <div
-      class="fixed bottom-0 left-0 right-0 h-16 bg-spectral-950 border-t border-white/5 backdrop-blur-xl flex items-center px-8 z-50 transition-transform duration-500 ease-out will-change-transform"
-      :class="showNavs ? 'translate-y-0' : 'translate-y-full'"
-    >
-      <div class="flex items-center gap-8 overflow-x-auto no-scrollbar scroll-smooth w-full md:w-auto">
-        <div class="flex flex-col shrink-0 group relative">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[8px] uppercase tracking-[0.3em] text-slate-400 font-black">Input Gain</span>
-            <span
-              class="text-[8px] font-mono text-indigo-400 opacity-0 group-hover:opacity-100 transition-opacity">{{ Math.round( inputGain * 100 ) }}%</span>
-          </div>
-
-          <div class="relative w-32 h-1.5 bg-slate-900 rounded-full overflow-hidden border border-white/5">
-            <!-- Background Meter (Volume) -->
-            <div
-              class="absolute inset-y-0 left-0 bg-linear-to-r from-emerald-500/40 to-cyan-500/40 transition-all duration-75"
-              :style="{ width: volumeLevel + '%' }"
-            ></div>
-
-            <!-- Interactive Slider Overlay -->
-            <input
-              type="range"
-              min="0"
-              max="2"
-              step="0.01"
-              :value="inputGain"
-              @input="handleGainChange"
-              class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-              aria-label="Global Input Gain"
-            />
-
-            <!-- Visual Handle/Progress -->
-            <div
-              class="absolute inset-y-0 left-0 bg-indigo-500 shadow-[0_0_10px_rgba(99,102,241,0.5)] pointer-events-none transition-all"
-              :style="{ width: ( inputGain / 2 ) * 100 + '%' }"
-            ></div>
-          </div>
-        </div>
-
-        <div class="h-6 w-px bg-white/5 hidden md:block"></div>
-
-        <div class="flex-col shrink-0 hidden sm:flex">
-          <span class="text-[8px] uppercase tracking-[0.3em] text-slate-400 font-black">Global Engine</span>
-          <span
-            class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">{{ isInitialized ? 'Synced' : 'Standby' }}</span>
-        </div>
-
-        <!-- Active Audio Source Indicator -->
-        <div
-          v-for=" source in activeSources "
-          :key="'bar-' + source.id"
-          class="flex items-center gap-2 px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 shrink-0"
-        >
-          <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span>
-          <button
-            type="button"
-            @click="currentModule = source.id"
-            class="text-[10px] font-black uppercase tracking-wider text-rose-200 hover:text-white transition-colors"
-            :title="`Audio source: ${source.name}`"
-          >
-            {{ source.icon }} {{ source.name }}
-            <span v-if="source.detail" class="text-rose-300/80 font-mono">({{ source.detail }})</span>
-          </button>
-          <button
-            type="button"
-            @click="source.stop()"
-            class="text-[9px] text-rose-300 hover:text-white px-1"
-            :title="`Stop ${source.name}`"
-            :aria-label="`Stop ${source.name}`"
-          >■</button>
-        </div>
-      </div>
-
-      <!-- Quick Switcher & Running Tool Indicator -->
-      <div class="ml-auto flex items-center gap-3">
-        <div
-          v-if=" currentTool "
-          class="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/5 border border-white/10"
-        >
-          <span
-            class="w-1.5 h-1.5 rounded-full"
-            :class="activeConsumers > 0 || isInitialized ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'"
-          ></span>
-          <span class="text-xs leading-none">{{ currentTool.icon }}</span>
-          <span class="text-[9px] font-black uppercase tracking-widest text-slate-200">{{ currentTool.name }}</span>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <button
-            v-for=" tool in activeTools "
-            :key="tool.id"
-            type="button"
-            class="h-2.5 rounded-full transition-all cursor-pointer flex items-center justify-center"
-            :class="currentModule === tool.id
-              ? (isToolProducingAudio(tool.id) ? 'bg-rose-400 w-7 shadow-[0_0_8px_rgba(251,113,133,0.7)]' : 'bg-indigo-400 w-7 shadow-[0_0_8px_rgba(129,140,248,0.6)]')
-              : (isToolProducingAudio(tool.id) ? 'bg-rose-400 w-2.5 animate-pulse shadow-[0_0_8px_rgba(251,113,133,0.7)]' : 'bg-white/15 hover:bg-white/35 w-2.5')"
-            @click="openedTonnetzFromOrbit = false; currentModule = tool.id"
-            :title="isToolProducingAudio(tool.id) ? `${tool.name} (Playing Audio)` : (currentModule === tool.id ? `${tool.name} (Viewing)` : `Switch to ${tool.name}`)"
-            :aria-label="tool.name"
-          ></button>
-          <div class="w-px h-3 bg-white/10 mx-1"></div>
-          <button
-            type="button"
-            class="h-2.5 rounded-full transition-all cursor-pointer"
-            :class="currentModule === 'dashboard' ? 'bg-white w-7' : 'bg-white/15 hover:bg-white/35 w-2.5'"
-            @click="currentModule = 'dashboard'"
-            title="Tonic Dashboard"
-            aria-label="Tonic Dashboard"
-          ></button>
-        </div>
-      </div>
-    </div>
+    <GlobalStatusBar
+      :show-navs="showNavs"
+      :current-module="currentModule"
+      :current-tool="currentTool"
+      :active-tools="activeTools"
+      :active-consumers="activeConsumers"
+      :is-initialized="isInitialized"
+      :input-gain="inputGain"
+      :active-sources="activeSources"
+      :is-tool-producing-audio="isToolProducingAudio"
+      @navigate="( id: string ) => currentModule = id"
+      @select-tool="selectToolFromBar"
+      @update:input-gain="setGain"
+    />
   </div>
 </template>
 
@@ -657,20 +359,15 @@ body {
   font-family: 'Inter', sans-serif;
 }
 
-/* Hide scrollbar for Chrome, Safari and Opera */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
 
-/* Hide scrollbar for IE, Edge and Firefox */
 .no-scrollbar {
   -ms-overflow-style: none;
-  /* IE and Edge */
   scrollbar-width: none;
-  /* Firefox */
 }
 
-/* Base Headings & Animations from ChordCapture to maintain cohesion */
 @font-face {
   font-family: 'Outfit';
   src: url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;900&display=swap');

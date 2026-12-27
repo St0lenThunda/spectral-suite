@@ -1,4 +1,6 @@
 
+import { createAudioContext } from './createAudioContext';
+
 export class AudioEngine {
   private static instance: AudioEngine;
   private static readonly VIRTUAL_LOOPBACK_PATTERN = /blackhole|loopback|soundflower|vb-audio|virtual/i;
@@ -51,7 +53,7 @@ export class AudioEngine {
 
     this.outputOnly = false;
     this.isLoopbackActive = false;
-    this.context = new ( window.AudioContext || ( window as any ).webkitAudioContext )();
+    this.context = createAudioContext();
 
     try {
       // SANITIZATION: Never use { exact: 'default' }. 
@@ -138,7 +140,7 @@ export class AudioEngine {
    */
   public async initOutputOnly (): Promise<void> {
     if ( !this.context || this.context.state === 'closed' ) {
-      this.context = new ( window.AudioContext || ( window as any ).webkitAudioContext )();
+      this.context = createAudioContext();
     }
     if ( this.context.state === 'suspended' ) {
       await this.context.resume();

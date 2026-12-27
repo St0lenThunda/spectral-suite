@@ -6,7 +6,7 @@
  * Shows live input level, status indicators for common issues,
  * and quick-fix buttons to resolve problems.
  */
-import { useInputDiagnostics } from '@spectralsuite/core';
+import { useInputDiagnostics, createAudioContext } from '@spectralsuite/core';
 
 const {
   isMicGranted,
@@ -45,7 +45,7 @@ const healthLabel = {
 const testSpeaker = async () => {
   console.log( '[Diagnostics] Testing Speaker...' );
   try {
-    const ctx = new ( window.AudioContext || ( window as any ).webkitAudioContext )();
+    const ctx = createAudioContext();
     if ( ctx.state === 'suspended' ) {
       await ctx.resume();
     }

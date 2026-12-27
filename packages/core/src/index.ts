@@ -1,5 +1,6 @@
 /// <reference path="./env.d.ts" />
 export * from './audio/AudioEngine';
+export * from './audio/createAudioContext';
 export * from './config/sensitivity';
 export * from './config/useGlobalEngine';
 export * from './audio/useAudioEngine';

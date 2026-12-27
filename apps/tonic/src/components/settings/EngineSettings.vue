@@ -69,6 +69,7 @@ const synth = SynthEngine.getInstance();
 const currentPreset = ref<TonePreset>( synth.getPreset() );
 
 const presetOptions = [
+  { label: 'Harmonic', value: 'HARMONIC', icon: '✨' },
   { label: 'Nylon', value: 'PLUCKED', icon: '🎸' },
   { label: 'Electric', value: 'ELECTRIC', icon: '⚡' },
   { label: 'Retro', value: 'RETRO', icon: '👾' },
@@ -83,7 +84,7 @@ const updatePreset = ( val: string ) => {
   currentPreset.value = preset;
   synth.setPreset( preset );
   // Audition the sound (Play C Major Chord) for user feedback
-  synth.playChord( ['C4', 'E4', 'G4'], 300 );
+  synth.playChord( ['C4', 'E4', 'G4'], 550 );
 };
 
 // Expose Dev flag to template

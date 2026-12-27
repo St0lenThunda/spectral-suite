@@ -113,10 +113,10 @@ describe( 'SynthEngine', () => {
     // Force init by playing a note
     synth.playNote( 440 );
 
-    // Verify createBuffer was called for white, pink, and brown noise
+    // Verify createBuffer was called 3 times for white, pink, and brown noise (2s @ 44.1kHz = 88200)
     expect( mockAudioContext.createBuffer ).toHaveBeenCalled();
-    // Should be called exactly 3 times (white, pink, brown)
-    expect( mockAudioContext.createBuffer ).toHaveBeenCalledTimes( 3 );
+    const noiseCalls = mockAudioContext.createBuffer.mock.calls.filter( ( c: any[] ) => c[1] === 88200 );
+    expect( noiseCalls.length ).toBe( 3 );
   } );
 
   it( 'should schedule audio events using AudioContext time', () => {
@@ -172,16 +172,19 @@ describe( 'SynthEngine', () => {
     } );
   } );
 
-  it( 'should create delay nodes for Karplus-Strong synthesis', () => {
+  it( 'should create precomputed Karplus-Strong buffer for plucked synthesis', () => {
     const synth = SynthEngine.getInstance();
     synth.setPreset( 'PLUCKED' );
 
-    const delayCountBefore = mockAudioContext.createDelay.mock.calls.length;
+    const bufCountBefore = mockAudioContext.createBuffer.mock.calls.length;
+    const srcCountBefore = mockAudioContext.createBufferSource.mock.calls.length;
     synth.playNote( 440 );
-    const delayCountAfter = mockAudioContext.createDelay.mock.calls.length;
+    const bufCountAfter = mockAudioContext.createBuffer.mock.calls.length;
+    const srcCountAfter = mockAudioContext.createBufferSource.mock.calls.length;
 
-    // Karplus-Strong requires a delay line
-    expect( delayCountAfter ).toBeGreaterThan( delayCountBefore );
+    // Precomputed Karplus-Strong creates an AudioBuffer and BufferSource
+    expect( bufCountAfter ).toBeGreaterThan( bufCountBefore );
+    expect( srcCountAfter ).toBeGreaterThan( srcCountBefore );
   } );
 
   it( 'should create waveshaper for distortion effects', () => {

@@ -11,6 +11,63 @@ export interface VoiceContext {
   buffers: { [key: string]: AudioBuffer };
 }
 
+const harmonicWaveCache = new WeakMap<AudioContext, PeriodicWave>();
+
+function getHarmonicWave ( context: AudioContext ): PeriodicWave | null {
+  if ( typeof context.createPeriodicWave !== 'function' ) return null;
+  const cached = harmonicWaveCache.get( context );
+  if ( cached ) return cached;
+
+  const numHarmonics = 9; // Fundamental + 8 overtones
+  const real = new Float32Array( numHarmonics );
+  const imag = new Float32Array( numHarmonics );
+
+  for ( let k = 1; k < numHarmonics; k++ ) {
+    // Quadratic roll-off (1/k^2): warm, clear harmonic spectrum without harsh buzz
+    imag[k] = 1 / ( k * k );
+  }
+
+  const wave = context.createPeriodicWave( real, imag, { disableNormalization: false } );
+  harmonicWaveCache.set( context, wave );
+  return wave;
+}
+
+/**
+ * 0. HARMONIC (Band-Limited PeriodicWave Additive Synthesis)
+ * Clean, warm harmonic tone with 1/k^2 overtone roll-off and click-free exponential ADSR.
+ */
+export function playHarmonicVoice ( vc: VoiceContext, freq: number, volume: number, duration: number, now: number ) {
+  const { context, gainNode } = vc;
+  const osc = context.createOscillator();
+  const env = context.createGain();
+
+  const wave = getHarmonicWave( context );
+  if ( wave && typeof osc.setPeriodicWave === 'function' ) {
+    osc.setPeriodicWave( wave );
+  } else {
+    osc.type = 'triangle';
+  }
+  osc.frequency.setValueAtTime( freq, now );
+
+  osc.connect( env );
+  env.connect( gainNode );
+
+  const attack = Math.min( 0.02, duration * 0.2 );
+  const decay = Math.min( 0.15, duration * 0.3 );
+  const release = Math.min( 0.14, duration * 0.4 );
+  const sustainLevel = Math.max( volume * 0.6, 0.0001 );
+  const sustainEnd = Math.max( now + attack + decay, now + duration - release );
+
+  env.gain.setValueAtTime( 0, now );
+  env.gain.linearRampToValueAtTime( volume, now + attack );
+  env.gain.exponentialRampToValueAtTime( sustainLevel, now + attack + decay );
+  env.gain.setValueAtTime( sustainLevel, sustainEnd );
+  env.gain.exponentialRampToValueAtTime( 0.0001, now + duration );
+
+  osc.start( now );
+  osc.stop( now + duration + 0.015 );
+}
+
 /**
  * Pre-generates colored noise buffers (white, pink, brown) for Karplus-Strong excitation.
  */
@@ -62,8 +119,8 @@ export function createColoredNoiseBuffers ( context: AudioContext ): { [key: str
 }
 
 /**
- * 1. RETRO (Refined)
- * A classic analog "Sawtooth" lead using subtractive synthesis.
+ * 1. RETRO (Warm Analog Poly-Synth)
+ * Sawtooth oscillator with a smooth low-pass filter sweep for blendable chords.
  */
 export function playRetroVoice ( vc: VoiceContext, freq: number, volume: number, duration: number, now: number ) {
   const { context, gainNode } = vc;
@@ -76,27 +133,31 @@ export function playRetroVoice ( vc: VoiceContext, freq: number, volume: number,
 
   filter.type = 'lowpass';
   filter.frequency.setValueAtTime( 2000, now );
-  filter.Q.value = 1.0;
+  filter.frequency.exponentialRampToValueAtTime?.( 1350, now + Math.min( 0.25, duration * 0.65 ) );
+  filter.Q.value = 2.4;
 
   osc.connect( filter );
   filter.connect( env );
   env.connect( gainNode );
 
-  const attack = 0.08;
-  const release = 0.15;
+  const attack = Math.min( 0.02, duration * 0.2 );
+  const release = Math.min( 0.14, duration * 0.4 );
+  const peak = volume * 0.55;
+  const sustain = Math.max( peak * 0.7, 0.0001 );
+  const sustainEnd = Math.max( now + attack, now + duration - release );
 
   env.gain.setValueAtTime( 0, now );
-  env.gain.linearRampToValueAtTime( volume * 0.8, now + attack );
-  env.gain.setValueAtTime( volume * 0.8, now + duration - release );
+  env.gain.linearRampToValueAtTime( peak, now + attack );
+  env.gain.setValueAtTime( sustain, sustainEnd );
   env.gain.linearRampToValueAtTime( 0, now + duration );
 
   osc.start( now );
-  osc.stop( now + duration );
+  osc.stop( now + duration + 0.015 );
 }
 
 /**
- * 3. ELECTRIC (Refined FM Synthesis)
- * Frequency Modulation (FM) simulates Electric Pianos (DX7 Style).
+ * 3. ELECTRIC (Warm Rhodes / DX7 Electric Piano)
+ * Gentle 2:1 FM synthesis with fast tine-attack decay for clear, blendable chords.
  */
 export function playElectricVoice ( vc: VoiceContext, freq: number, volume: number, duration: number, now: number ) {
   const { context, gainNode } = vc;
@@ -105,15 +166,15 @@ export function playElectricVoice ( vc: VoiceContext, freq: number, volume: numb
   const modGain = context.createGain();
   const outGain = context.createGain();
 
-  const ratio = 3.0;
-  const intensity = 2.0;
-  const maxIndex = freq * intensity;
+  const ratio = 2.0;
+  const maxIndex = freq * 0.6;
+  const sustainIndex = Math.max( freq * 0.05, 1 );
 
   carrier.type = 'sine';
-  carrier.frequency.value = freq;
+  carrier.frequency.setValueAtTime( freq, now );
 
   modulator.type = 'sine';
-  modulator.frequency.value = freq * ratio;
+  modulator.frequency.setValueAtTime( freq * ratio, now );
 
   modulator.connect( modGain );
   modGain.connect( carrier.frequency );
@@ -122,18 +183,25 @@ export function playElectricVoice ( vc: VoiceContext, freq: number, volume: numb
   outGain.connect( gainNode );
 
   modGain.gain.setValueAtTime( 0, now );
-  modGain.gain.linearRampToValueAtTime( maxIndex, now + 0.01 );
-  modGain.gain.exponentialRampToValueAtTime( freq * 0.5, now + 0.3 );
+  modGain.gain.linearRampToValueAtTime( maxIndex, now + 0.006 );
+  modGain.gain.exponentialRampToValueAtTime( sustainIndex, now + Math.min( 0.16, duration * 0.6 ) );
+
+  const attack = Math.min( 0.012, duration * 0.15 );
+  const decay = Math.min( 0.18, duration * 0.35 );
+  const release = Math.min( 0.14, duration * 0.4 );
+  const sustainLevel = Math.max( volume * 0.55, 0.0001 );
+  const sustainEnd = Math.max( now + attack + decay, now + duration - release );
 
   outGain.gain.setValueAtTime( 0, now );
-  outGain.gain.linearRampToValueAtTime( volume * 1.5, now + 0.02 );
-  outGain.gain.setValueAtTime( volume * 1.5, now + duration - 0.1 );
-  outGain.gain.linearRampToValueAtTime( 0, now + duration );
+  outGain.gain.linearRampToValueAtTime( volume, now + attack );
+  outGain.gain.exponentialRampToValueAtTime( sustainLevel, now + attack + decay );
+  outGain.gain.setValueAtTime( sustainLevel, sustainEnd );
+  outGain.gain.exponentialRampToValueAtTime( 0.0001, now + duration );
 
   carrier.start( now );
   modulator.start( now );
-  carrier.stop( now + duration );
-  modulator.stop( now + duration );
+  carrier.stop( now + duration + 0.015 );
+  modulator.stop( now + duration + 0.015 );
 }
 
 /**
@@ -230,12 +298,12 @@ export function playPluckedVoice (
   volume: number,
   duration: number,
   now: number,
-  feedback: number = 0.88,
-  cutoff: number = 600,
+  feedback: number = 0.994,
+  damping: number = 0.48,
   pluckColor: 'warm' | 'bright' = 'warm'
 ) {
   const stringOut = vc.context.createGain();
-  createPluckSource( vc, freq, volume, duration, now, feedback, cutoff, stringOut, pluckColor );
+  createPluckSource( vc, freq, volume, duration, now, feedback, damping, stringOut, pluckColor );
   createBodyFilters( vc.context, stringOut, vc.gainNode );
 
   setTimeout( () => {
@@ -247,7 +315,7 @@ export function playPluckedVoice (
  * 4. STEEL_STRING (Karplus-Strong Acoustic Guitar)
  */
 export function playSteelStringVoice ( vc: VoiceContext, freq: number, volume: number, duration: number, now: number ) {
-  playPluckedVoice( vc, freq, volume, duration, now, 0.92, 1200, 'bright' );
+  playPluckedVoice( vc, freq, volume, duration, now, 0.996, 0.22, 'bright' );
 }
 
 /**
@@ -272,7 +340,73 @@ function createBodyFilters ( context: AudioContext, input: AudioNode, output: Au
 }
 
 /**
- * Karplus-Strong plucked string source generator.
+ * Synthesizes an exact sample-by-sample Karplus-Strong AudioBuffer.
+ *
+ * Bypasses Web Audio's 128-sample DelayNode feedback clamp (~375 Hz limit)
+ * using linear fractional-delay interpolation and 1-pole nylon damping.
+ */
+function synthesizeKarplusBuffer (
+  context: AudioContext,
+  freq: number,
+  duration: number,
+  feedback: number,
+  damping: number,
+  pluckColor: 'warm' | 'bright'
+): AudioBuffer {
+  const sr = context.sampleRate || 44100;
+  const totalSamples = Math.max( 64, Math.ceil( ( duration + 0.12 ) * sr ) );
+  const audioBuffer = context.createBuffer( 1, totalSamples, sr );
+  const data = audioBuffer.getChannelData( 0 );
+
+  // Compensate for the 1-pole low-pass phase delay so every note is in tune
+  const clampedDamping = Math.min( 0.85, Math.max( 0.05, damping > 1 ? 0.45 : damping ) );
+  const clampedFeedback = Math.min( 0.998, Math.max( 0.9, feedback ) );
+  const exactPeriod = Math.max( 2.5, sr / Math.max( 20, freq ) - clampedDamping );
+  const pInt = Math.floor( exactPeriod );
+  const pFrac = exactPeriod - pInt;
+
+  // Seed initial delay period with low-passed noise (warm nylon vs bright steel)
+  const exciteAlpha = pluckColor === 'warm' ? 0.25 : 0.6;
+  let exciteState = 0;
+  let mean = 0;
+  const seedLen = Math.min( pInt + 1, totalSamples );
+  for ( let i = 0; i < seedLen; i++ ) {
+    const raw = Math.random() * 2 - 1;
+    exciteState = exciteState + exciteAlpha * ( raw - exciteState );
+    data[i] = exciteState;
+    mean += exciteState;
+  }
+  // Remove DC offset from initial pluck burst
+  mean /= seedLen;
+  for ( let i = 0; i < seedLen; i++ ) {
+    data[i]! -= mean;
+  }
+
+  // Run sample-by-sample Karplus-Strong delay + 1-pole damping loop
+  let lpState = 0;
+  for ( let i = seedLen; i < totalSamples; i++ ) {
+    const idx1 = i - pInt;
+    const idx2 = Math.max( 0, idx1 - 1 );
+    const delayed = ( 1 - pFrac ) * data[idx1]! + pFrac * data[idx2]!;
+    lpState = ( 1 - clampedDamping ) * delayed + clampedDamping * lpState;
+    data[i] = clampedFeedback * lpState;
+  }
+
+  // Smooth 3ms fade-in and 40ms tail fade-out for zero-click playback
+  const fadeIn = Math.min( Math.floor( sr * 0.003 ), totalSamples );
+  for ( let i = 0; i < fadeIn; i++ ) {
+    data[i]! *= i / fadeIn;
+  }
+  const fadeOut = Math.min( Math.floor( sr * 0.04 ), totalSamples );
+  for ( let i = 0; i < fadeOut; i++ ) {
+    data[totalSamples - 1 - i]! *= i / fadeOut;
+  }
+
+  return audioBuffer;
+}
+
+/**
+ * Karplus-Strong plucked string source generator (Precomputed AudioBuffer).
  */
 function createPluckSource (
   vc: VoiceContext,
@@ -281,62 +415,31 @@ function createPluckSource (
   duration: number,
   now: number,
   feedback: number,
-  cutoff: number,
+  damping: number,
   destination: AudioNode,
-  pluckColor: 'warm' | 'bright' = 'bright',
-  excitationType: 'white' | 'pink' | 'brown' = 'white'
+  pluckColor: 'warm' | 'bright' = 'bright'
 ) {
-  const { context, buffers } = vc;
-  if ( !buffers[excitationType] ) return;
+  const { context } = vc;
+  const pluckBuffer = synthesizeKarplusBuffer( context, freq, duration, feedback, damping, pluckColor );
 
   const source = context.createBufferSource();
-  source.buffer = buffers[excitationType];
-  source.loop = true;
-
-  const burstFilter = context.createBiquadFilter();
-  if ( pluckColor === 'warm' ) {
-    burstFilter.type = 'lowpass';
-    burstFilter.frequency.value = 2000;
-  } else {
-    burstFilter.type = 'highpass';
-    burstFilter.frequency.value = 500;
-  }
-
-  const inputGain = context.createGain();
-  const burstDuration = 0.01;
-
-  const delayNode = context.createDelay();
-  delayNode.delayTime.value = 1 / freq;
-
-  const feedbackGain = context.createGain();
-  feedbackGain.gain.value = feedback;
-
-  const lowPass = context.createBiquadFilter();
-  lowPass.type = 'lowpass';
-  lowPass.frequency.value = cutoff;
-  lowPass.Q.value = 0;
+  source.buffer = pluckBuffer;
+  source.loop = false;
 
   const outGain = context.createGain();
-  outGain.gain.value = volume * 2.0;
+  const safeAttack = Math.min( 0.005, duration * 0.15 );
+  const safeRelease = Math.min( 0.08, duration * 0.4 );
+  const peak = volume * 1.4;
+  const sustainEnd = Math.max( now + safeAttack, now + duration - safeRelease );
 
-  source.connect( burstFilter );
-  burstFilter.connect( inputGain );
-  inputGain.connect( delayNode );
-
-  delayNode.connect( feedbackGain );
-  feedbackGain.connect( lowPass );
-  lowPass.connect( delayNode );
-
-  delayNode.connect( outGain );
-  outGain.connect( destination );
-
-  inputGain.gain.setValueAtTime( 0, now );
-  inputGain.gain.linearRampToValueAtTime( 1, now + 0.001 );
-  inputGain.gain.exponentialRampToValueAtTime( 0.001, now + burstDuration );
-
-  outGain.gain.setValueAtTime( volume * 2.0, now + duration - 0.1 );
+  outGain.gain.setValueAtTime( 0, now );
+  outGain.gain.linearRampToValueAtTime( peak, now + safeAttack );
+  outGain.gain.setValueAtTime( peak, sustainEnd );
   outGain.gain.linearRampToValueAtTime( 0, now + duration );
 
+  source.connect( outGain );
+  outGain.connect( destination );
+
   source.start( now );
-  source.stop( now + duration + 0.1 );
+  source.stop( now + duration + 0.02 );
 }

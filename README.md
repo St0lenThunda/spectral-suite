@@ -37,6 +37,10 @@ The project is currently in a stable state with a major refactor of the **ChordC
 
 A modular music analysis suite providing real-time audio processing and visualization tools.
 
+## 🌐 Live App
+
+- **Live Web App**: https://spectral-suite.netlify.app
+
 ## 🎵 Overview
 
 Spectral Suite is a comprehensive monorepo containing multiple specialized music analysis tools:

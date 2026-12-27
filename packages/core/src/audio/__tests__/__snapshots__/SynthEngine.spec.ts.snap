@@ -14,9 +14,9 @@ exports[`SynthEngine > Audio Graph Snapshots > should match ELECTRIC voice audio
 exports[`SynthEngine > Audio Graph Snapshots > should match OVERDRIVE voice audio graph structure 1`] = `
 {
   "bufferSources": 1,
-  "delays": 1,
-  "filters": 6,
-  "gains": 5,
+  "delays": 0,
+  "filters": 4,
+  "gains": 3,
   "oscillators": 0,
   "waveShapers": 1,
 }
@@ -25,9 +25,9 @@ exports[`SynthEngine > Audio Graph Snapshots > should match OVERDRIVE voice audi
 exports[`SynthEngine > Audio Graph Snapshots > should match PLUCKED voice audio graph structure 1`] = `
 {
   "bufferSources": 1,
-  "delays": 1,
-  "filters": 5,
-  "gains": 5,
+  "delays": 0,
+  "filters": 3,
+  "gains": 3,
   "oscillators": 0,
   "waveShapers": 0,
 }

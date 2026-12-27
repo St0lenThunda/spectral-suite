@@ -154,7 +154,7 @@ const getSegmentStyle = ( chordName: string ) => {
 
 const playTriad = ( note: string, type: 'major' | 'minor' | 'dim' ) => {
   const synth = SynthEngine.getInstance();
-  const root = note.replace( 'm', '' ).replace( 'dim', '' );
+  const root = note.replace( /(?:dim|m)$/i, '' );
 
   const f1 = Note.freq( `${root}3` );
   let n2Name, n3Name;
@@ -172,12 +172,17 @@ const playTriad = ( note: string, type: 'major' | 'minor' | 'dim' ) => {
 
   currentTriadNotes.value = [root, n2Name, n3Name];
 
-  const f2 = Note.freq( n2Name + '3' );
-  const f3 = Note.freq( n3Name + '3' );
+  let f2 = Note.freq( `${n2Name}3` );
+  let f3 = Note.freq( `${n3Name}3` );
 
-  if ( f1 ) synth.playNote( f1, 500 );
-  setTimeout( () => { if ( f2 ) synth.playNote( f2, 500 ); }, 50 );
-  setTimeout( () => { if ( f3 ) synth.playNote( f3, 500 ); }, 100 );
+  // Keep 3rd and 5th in ascending root position above the root
+  if ( f1 && f2 && f2 < f1 ) f2 *= 2;
+  if ( f1 && f3 && f3 < f1 ) f3 *= 2;
+
+  const noteVol = 0.2; // ~0.35 / sqrt(3) for clean triad blending
+  if ( f1 ) synth.playNote( f1, 550, noteVol );
+  setTimeout( () => { if ( f2 ) synth.playNote( f2, 550, noteVol ); }, 45 );
+  setTimeout( () => { if ( f3 ) synth.playNote( f3, 550, noteVol ); }, 90 );
 };
 
 const handleSelection = ( idx: number, type: 'major' | 'minor' | 'dim' | 'ii' | 'iii' | 'vi' ) => {

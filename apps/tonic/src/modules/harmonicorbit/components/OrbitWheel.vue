@@ -92,7 +92,7 @@ const polarY = ( idx: number, r: number, degOffset: number ) =>
         <!-- 1. Outer Ring (Major) -->
         <path
           :d="arcPath( idx, 260, 340, -105, -75 )"
-          class="transition-all duration-300 pointer-events-none"
+          class="transition-all duration-300 cursor-pointer pointer-events-auto"
           :style="{
             fill: getSegmentStyle( key.major ).fill,
             stroke: getSegmentStyle( key.major ).stroke,
@@ -100,11 +100,12 @@ const polarY = ( idx: number, r: number, degOffset: number ) =>
           }"
           @mouseenter="hoveredKeyIdx = idx"
           @mouseleave="hoveredKeyIdx = null"
+          @click="emit( 'select', idx, 'major' )"
         />
         <text
           :x="polarX( idx, 300, -90 )"
           :y="polarY( idx, 300, -90 )"
-          class="text-[25px] font-black select-none cursor-pointer transition-all duration-300"
+          class="text-[25px] font-black select-none pointer-events-none transition-all duration-300"
           text-anchor="middle"
           dominant-baseline="middle"
           :style="{
@@ -112,7 +113,6 @@ const polarY = ( idx: number, r: number, degOffset: number ) =>
             fontSize: selectedKeyIdx === idx && selectedType === 'major' ? '35px' : '28px',
             opacity: getSegmentStyle( key.major ).textOpacity
           }"
-          @click="emit( 'select', idx, 'major' )"
         >
           {{ key.major }}
         </text>
@@ -121,63 +121,63 @@ const polarY = ( idx: number, r: number, degOffset: number ) =>
         <g>
           <path
             :d="arcPath( idx, 165, 260, -105, -95 )"
-            class="transition-all duration-300 pointer-events-none"
+            class="transition-all duration-300 cursor-pointer pointer-events-auto"
             :style="{
               fill: getSegmentStyle( key.ii ).fill,
               stroke: getSegmentStyle( key.ii ).stroke,
               opacity: getSegmentStyle( key.ii ).fillOpacity
             }"
+            @click="emit( 'select', idx, 'ii' )"
           />
           <text
             :x="polarX( idx, 215, -100 )"
             :y="polarY( idx, 215, -100 )"
-            class="text-[13px] font-bold select-none cursor-pointer"
+            class="text-[13px] font-bold select-none pointer-events-none"
             :fill="getSegmentStyle( key.ii ).isFamily ? getSegmentStyle( key.ii ).stroke : 'rgba(255,255,255,0.85)'"
             text-anchor="middle"
             dominant-baseline="middle"
-            @click="emit( 'select', idx, 'ii' )"
           >
             {{ key.ii }}
           </text>
 
           <path
             :d="arcPath( idx, 165, 260, -95, -85 )"
-            class="transition-all duration-300 pointer-events-none"
+            class="transition-all duration-300 cursor-pointer pointer-events-auto"
             :style="{
               fill: getSegmentStyle( key.iii ).fill,
               stroke: getSegmentStyle( key.iii ).stroke,
               opacity: getSegmentStyle( key.iii ).fillOpacity
             }"
+            @click="emit( 'select', idx, 'iii' )"
           />
           <text
             :x="polarX( idx, 215, -90 )"
             :y="polarY( idx, 215, -90 )"
-            class="text-[13px] font-bold select-none cursor-pointer"
+            class="text-[13px] font-bold select-none pointer-events-none"
             :fill="getSegmentStyle( key.iii ).isFamily ? getSegmentStyle( key.iii ).stroke : 'rgba(255,255,255,0.85)'"
             text-anchor="middle"
             dominant-baseline="middle"
-            @click="emit( 'select', idx, 'iii' )"
           >
             {{ key.iii }}
           </text>
 
           <path
             :d="arcPath( idx, 165, 260, -85, -75 )"
-            class="transition-all duration-300 pointer-events-none"
+            class="transition-all duration-300 cursor-pointer pointer-events-auto"
             :style="{
               fill: getSegmentStyle( key.vi ).fill,
               stroke: getSegmentStyle( key.vi ).stroke,
               opacity: getSegmentStyle( key.vi ).fillOpacity
             }"
+            @click="emit( 'select', idx, 'vi' )"
           />
           <text
             :x="polarX( idx, 215, -80 )"
             :y="polarY( idx, 215, -80 )"
-            class="text-[13px] font-bold select-none cursor-pointer"
+            class="text-[13px] font-bold select-none pointer-events-none"
             :fill="getSegmentStyle( key.vi ).isFamily ? getSegmentStyle( key.vi ).stroke : 'rgba(255,255,255,0.85)'"
             text-anchor="middle"
             dominant-baseline="middle"
-            @click="emit( 'select', idx, 'vi' )"
           >
             {{ key.vi }}
           </text>
@@ -186,23 +186,23 @@ const polarY = ( idx: number, r: number, degOffset: number ) =>
         <!-- 3. Inner Ring (Diminished) -->
         <path
           :d="arcPath( idx, 90, 165, -105, -75 )"
-          class="transition-all duration-300 pointer-events-none"
+          class="transition-all duration-300 cursor-pointer pointer-events-auto"
           :style="{
             fill: getSegmentStyle( key.dim ).fill,
             stroke: getSegmentStyle( key.dim ).stroke,
             opacity: getSegmentStyle( key.dim ).fillOpacity
           }"
+          @click="emit( 'select', idx, 'dim' )"
         />
         <text
           :x="polarX( idx, 130, -90 )"
           :y="polarY( idx, 130, -90 )"
-          class="text-[15px] font-bold select-none cursor-pointer"
+          class="text-[15px] font-bold select-none pointer-events-none"
           text-anchor="middle"
           dominant-baseline="middle"
           :style="{
             fill: getSegmentStyle( key.dim ).isFamily ? getSegmentStyle( key.dim ).stroke : 'rgba(255,255,255,0.85)'
           }"
-          @click="emit( 'select', idx, 'dim' )"
         >
           {{ key.dim }}
         </text>

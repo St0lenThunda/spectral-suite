@@ -5,7 +5,7 @@
  * Side-by-side Harmonic Orbit wheel + very verbose harmonic correlation guide
  * displaying the exact same chord on both the Orbit and Tonnetz lattice.
  */
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useHarmonicOrbit } from '@spectralsuite/core';
 import { useHarmonicTheory } from '../../../composables/useHarmonicTheory';
 
@@ -28,6 +28,7 @@ const emit = defineEmits<{
 
 const harmonicOrbit = useHarmonicOrbit();
 const { pitchClassIndex, pitchClassName } = useHarmonicTheory();
+const activeGuideTab = ref<'geometry' | 'fifths' | 'transforms'>('geometry');
 
 const activeKey = computed(() => {
   const idx = harmonicOrbit.selectedKeyIdx.value;
@@ -241,95 +242,152 @@ const polarToCartesian = (cx: number, cy: number, r: number, angleDeg: number) =
     </div>
   </div>
 
-  <!-- TEXT EXPLANATIONS PANEL (Bottom Full Width) -->
+  <!-- TEXT EXPLANATIONS PANEL (Bottom Full Width, 3-Tabbed Interface) -->
   <div
     v-if="props.mode === 'text' || props.mode === 'full'"
-    class="glass-container p-6 space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500"
+    class="glass-container p-6 md:p-8 space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-500"
   >
-    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 pb-3">
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
       <div>
-        <span class="text-[9px] font-black uppercase tracking-[0.25em] text-indigo-400">
+        <span class="text-xs font-black uppercase tracking-[0.22em] text-indigo-400">
           Harmonic Relationship Guide
         </span>
-        <h3 class="text-base font-black text-white tracking-tight">
+        <h3 class="text-lg md:text-xl font-black text-white tracking-tight mt-0.5">
           Why <span class="text-indigo-400">{{ currentChordLabel }}</span> Maps Between Orbit &amp; Tonnetz
         </h3>
       </div>
-      <span class="text-xs font-mono text-slate-400">[{{ triadNotes.join(' – ') }}]</span>
+      <span class="text-sm font-mono text-slate-300 bg-white/5 px-3 py-1.5 rounded-lg border border-white/10">
+        [{{ triadNotes.join(' – ') }}]
+      </span>
     </div>
 
-    <!-- Very Verbose Harmonic Correlation Explanations -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs leading-relaxed text-slate-300">
-      <div class="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/20 space-y-1.5">
-        <p class="text-[10px] font-black uppercase tracking-widest text-indigo-300">
-          1. Same Chord, Two Geometries ({{ currentChordLabel }})
-        </p>
-        <p>
-          Both panels highlight <strong class="text-white">{{ currentChordLabel }}</strong>
-          (<span class="font-mono text-indigo-300">{{ triadNotes.join(' – ') }}</span>).
-          On the <strong class="text-white">Harmonic Orbit</strong>, {{ currentChordLabel }} sits as a single radial
-          wedge on the {{ selectedTriadType === 'major' ? 'outer Major ring' : 'inner Relative Minor ring' }}.
-          On the <strong class="text-white">Tonnetz Lattice</strong>, those exact three pitch classes connect into
-          an <strong class="text-white">{{ selectedTriadType === 'major' ? 'upward Major' : 'downward Minor' }} triangle</strong>:
-          the horizontal base spans a <strong class="text-sky-300">Perfect 5th (+7 semitones)</strong> between
-          <span class="font-mono text-white">{{ triadNotes[0] }}</span> and <span class="font-mono text-white">{{ triadNotes[2] }}</span>,
-          while the diagonal edges form the <strong class="text-emerald-300">{{ selectedTriadType === 'major' ? 'Major 3rd (+4 semitones)' : 'Minor 3rd (+3 semitones)' }}</strong>
-          and <strong class="text-amber-300">{{ selectedTriadType === 'major' ? 'Minor 3rd (+3 semitones)' : 'Major 3rd (+4 semitones)' }}</strong>
-          through <span class="font-mono text-white">{{ triadNotes[1] }}</span>.
-        </p>
-      </div>
+    <!-- 3-Tab Switcher -->
+    <div class="flex flex-wrap gap-2" role="tablist" aria-label="Harmonic Relationship Guide Tabs">
+      <button
+        type="button"
+        role="tab"
+        :aria-selected="activeGuideTab === 'geometry'"
+        @click="activeGuideTab = 'geometry'"
+        class="px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-black uppercase tracking-wider transition-all border"
+        :class="activeGuideTab === 'geometry'
+          ? 'bg-indigo-500/20 border-indigo-400/60 text-white shadow-lg shadow-indigo-500/10'
+          : 'bg-white/5 border-white/10 text-slate-400 hover:text-white hover:bg-white/10'"
+      >
+        1. Triad Geometry
+      </button>
+      <button
+        type="button"
+        role="tab"
+        :aria-selected="activeGuideTab === 'fifths'"
+        @click="activeGuideTab = 'fifths'"
+        class="px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-black uppercase tracking-wider transition-all border"
+        :class="activeGuideTab === 'fifths'
+          ? 'bg-sky-500/20 border-sky-400/60 text-white shadow-lg shadow-sky-500/10'
+          : 'bg-white/5 border-white/10 text-slate-400 hover:text-white hover:bg-white/10'"
+      >
+        2. Fifths Axis (IV &amp; V)
+      </button>
+      <button
+        type="button"
+        role="tab"
+        :aria-selected="activeGuideTab === 'transforms'"
+        @click="activeGuideTab = 'transforms'"
+        class="px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-black uppercase tracking-wider transition-all border"
+        :class="activeGuideTab === 'transforms'
+          ? 'bg-rose-500/20 border-rose-400/60 text-white shadow-lg shadow-rose-500/10'
+          : 'bg-white/5 border-white/10 text-slate-400 hover:text-white hover:bg-white/10'"
+      >
+        3. P, L, R Relationships
+      </button>
+    </div>
 
-      <div class="p-4 rounded-xl bg-sky-500/10 border border-sky-500/20 space-y-1.5">
-        <p class="text-[10px] font-black uppercase tracking-widest text-sky-300">
-          2. Fifths Neighbors (IV &amp; V) ↔ Horizontal Tonnetz Axis
-        </p>
-        <p v-if="activeKey && neighborFourth && neighborFifth">
-          In the key of <strong class="text-white">{{ activeKey.major }}</strong>, the Orbit places
-          <strong class="text-cyan-300">IV ({{ neighborFourth.major }})</strong> one step counter-clockwise (-7 semitones) and
-          <strong class="text-sky-300">V ({{ neighborFifth.major }})</strong> one step clockwise (+7 semitones).
-          On the Tonnetz lattice, every horizontal step left or right is also a Perfect 5th.
-          This means the Orbit's <strong class="text-white">IV – I – V</strong> arc maps directly to a straight horizontal line
-          across the Tonnetz grid, where each adjacent chord shares <strong class="text-white">one anchor note</strong>
-          (<span class="font-mono text-cyan-300">{{ activeKey.major }}</span> shares its root with {{ neighborFourth.major }}'s 5th,
-          and its 5th with {{ neighborFifth.major }}'s root).
-        </p>
-      </div>
+    <!-- Tab 1: Triad Geometry -->
+    <div
+      v-if="activeGuideTab === 'geometry'"
+      role="tabpanel"
+      class="p-5 md:p-6 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 space-y-2.5 text-sm md:text-base leading-relaxed text-slate-200"
+    >
+      <p class="text-xs font-black uppercase tracking-widest text-indigo-300">
+        Same Chord, Two Geometries ({{ currentChordLabel }})
+      </p>
+      <p>
+        Both panels highlight <strong class="text-white">{{ currentChordLabel }}</strong>
+        (<span class="font-mono text-indigo-300">{{ triadNotes.join(' – ') }}</span>).
+        On the <strong class="text-white">Harmonic Orbit</strong>, {{ currentChordLabel }} sits as a single radial
+        wedge on the {{ selectedTriadType === 'major' ? 'outer Major ring' : 'inner Relative Minor ring' }}.
+        On the <strong class="text-white">Tonnetz Lattice</strong>, those exact three pitch classes connect into
+        an <strong class="text-white">{{ selectedTriadType === 'major' ? 'upward Major' : 'downward Minor' }} triangle</strong>:
+        the horizontal base spans a <strong class="text-sky-300">Perfect 5th (+7 semitones)</strong> between
+        <span class="font-mono text-white">{{ triadNotes[0] }}</span> and <span class="font-mono text-white">{{ triadNotes[2] }}</span>,
+        while the diagonal edges form the <strong class="text-emerald-300">{{ selectedTriadType === 'major' ? 'Major 3rd (+4 semitones)' : 'Minor 3rd (+3 semitones)' }}</strong>
+        and <strong class="text-amber-300">{{ selectedTriadType === 'major' ? 'Minor 3rd (+3 semitones)' : 'Major 3rd (+4 semitones)' }}</strong>
+        through <span class="font-mono text-white">{{ triadNotes[1] }}</span>.
+      </p>
+    </div>
 
-      <div class="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 space-y-2">
-        <p class="text-[10px] font-black uppercase tracking-widest text-rose-300">
-          3. Indicated Chord Relationships (Shared-Edge P, L, R Flips)
-        </p>
-        <p>
-          Because <strong class="text-white">{{ currentChordLabel }}</strong> is a triangle with three edges, flipping it across
-          any single edge keeps <strong class="text-white">two notes identical</strong> and moves only <strong class="text-white">one voice by 1 or 2 semitones</strong>:
-        </p>
-        <ul class="space-y-1.5 pl-3 border-l-2 border-rose-500/30 text-[11px]">
-          <li>
-            <strong class="text-rose-300">R (Relative) → {{ transformTargets.rName }}</strong>
-            (<span class="font-mono text-slate-400">{{ transformTargets.rNotes.join('–') }}</span>):
-            {{ transformTargets.rMove }}. On the Orbit, this jumps radially between the outer Major ring and inner Minor ring (<strong class="text-white">I ↔ vi</strong>).
-          </li>
-          <li>
-            <strong class="text-amber-300">L (Leading-Tone) → {{ transformTargets.lName }}</strong>
-            (<span class="font-mono text-slate-400">{{ transformTargets.lNotes.join('–') }}</span>):
-            {{ transformTargets.lMove }}. On the Orbit, this links <strong class="text-white">I ↔ iii</strong> (or <strong class="text-white">vi ↔ IV</strong>).
-          </li>
-          <li>
-            <strong class="text-indigo-300">P (Parallel) → {{ transformTargets.pName }}</strong>
-            (<span class="font-mono text-slate-400">{{ transformTargets.pNotes.join('–') }}</span>):
-            {{ transformTargets.pMove }}. Both chords share the exact same root on the Orbit, switching Major ↔ Minor color.
-          </li>
-        </ul>
-      </div>
+    <!-- Tab 2: Fifths Neighbors -->
+    <div
+      v-else-if="activeGuideTab === 'fifths'"
+      role="tabpanel"
+      class="p-5 md:p-6 rounded-2xl bg-sky-500/10 border border-sky-500/20 space-y-2.5 text-sm md:text-base leading-relaxed text-slate-200"
+    >
+      <p class="text-xs font-black uppercase tracking-widest text-sky-300">
+        Fifths Neighbors (IV &amp; V) ↔ Horizontal Tonnetz Axis
+      </p>
+      <p v-if="activeKey && neighborFourth && neighborFifth">
+        In the key of <strong class="text-white">{{ activeKey.major }}</strong>, the Orbit places
+        <strong class="text-cyan-300">IV ({{ neighborFourth.major }})</strong> one step counter-clockwise (-7 semitones) and
+        <strong class="text-sky-300">V ({{ neighborFifth.major }})</strong> one step clockwise (+7 semitones).
+        On the Tonnetz lattice, every horizontal step left or right is also a Perfect 5th.
+        This means the Orbit's <strong class="text-white">IV – I – V</strong> arc maps directly to a straight horizontal line
+        across the Tonnetz grid, where each adjacent chord shares <strong class="text-white">one anchor note</strong>
+        (<span class="font-mono text-cyan-300">{{ activeKey.major }}</span> shares its root with {{ neighborFourth.major }}'s 5th,
+        and its 5th with {{ neighborFifth.major }}'s root).
+      </p>
+      <p v-else>
+        Select a key on the Harmonic Orbit to inspect its IV and V horizontal Perfect-5th neighbors on the Tonnetz.
+      </p>
+    </div>
+
+    <!-- Tab 3: P, L, R Relationships -->
+    <div
+      v-else
+      role="tabpanel"
+      class="p-5 md:p-6 rounded-2xl bg-rose-500/10 border border-rose-500/20 space-y-3 text-sm md:text-base leading-relaxed text-slate-200"
+    >
+      <p class="text-xs font-black uppercase tracking-widest text-rose-300">
+        Indicated Chord Relationships (Shared-Edge P, L, R Flips)
+      </p>
+      <p>
+        Because <strong class="text-white">{{ currentChordLabel }}</strong> is a triangle with three edges, flipping it across
+        any single edge keeps <strong class="text-white">two notes identical</strong> and moves only <strong class="text-white">one voice by 1 or 2 semitones</strong>:
+      </p>
+      <ul class="space-y-2.5 pl-4 border-l-2 border-rose-500/40 text-sm">
+        <li>
+          <strong class="text-rose-300">R (Relative) → {{ transformTargets.rName }}</strong>
+          (<span class="font-mono text-slate-300">{{ transformTargets.rNotes.join('–') }}</span>):
+          {{ transformTargets.rMove }}. On the Orbit, this jumps radially between the outer Major ring and inner Minor ring (<strong class="text-white">I ↔ vi</strong>).
+        </li>
+        <li>
+          <strong class="text-amber-300">L (Leading-Tone) → {{ transformTargets.lName }}</strong>
+          (<span class="font-mono text-slate-300">{{ transformTargets.lNotes.join('–') }}</span>):
+          {{ transformTargets.lMove }}. On the Orbit, this links <strong class="text-white">I ↔ iii</strong> (or <strong class="text-white">vi ↔ IV</strong>).
+        </li>
+        <li>
+          <strong class="text-indigo-300">P (Parallel) → {{ transformTargets.pName }}</strong>
+          (<span class="font-mono text-slate-300">{{ transformTargets.pNotes.join('–') }}</span>):
+          {{ transformTargets.pMove }}. Both chords share the exact same root on the Orbit, switching Major ↔ Minor color.
+        </li>
+      </ul>
     </div>
 
     <div
       v-if="lastTransform"
-        class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-200 text-xs leading-relaxed"
-      >
-        <strong class="uppercase tracking-wider text-[10px] text-emerald-400">Active Transform ({{ lastTransform }}):</strong>
-        You flipped across one shared edge of the Tonnetz triangle to arrive at
-        <strong class="text-white">{{ currentChordLabel }}</strong>, and the Orbit wheel updated to show the exact same chord.
-      </div>
+      class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-200 text-sm leading-relaxed"
+    >
+      <strong class="uppercase tracking-wider text-xs text-emerald-400">Active Transform ({{ lastTransform }}):</strong>
+      You flipped across one shared edge of the Tonnetz triangle to arrive at
+      <strong class="text-white">{{ currentChordLabel }}</strong>, and the Orbit wheel updated to show the exact same chord.
     </div>
+  </div>
 </template>

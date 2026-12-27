@@ -9,6 +9,8 @@
  * @module modules/harmonicorbit/components/KeyFamilyPanel
  */
 
+import { computed, onUnmounted, ref } from 'vue';
+import { Note } from '@spectralsuite/core';
 import TonnetzPreview from '../TonnetzPreview.vue';
 import type { OrbitKeyEntry } from './OrbitWheel.vue';
 
@@ -22,7 +24,7 @@ export interface FamilyChordItem {
   border: string;
 }
 
-defineProps<{
+const props = defineProps<{
   selectedKeyIdx: number | null;
   activeKeys: OrbitKeyEntry[];
   currentTriadNotes: string[];
@@ -33,6 +35,78 @@ const emit = defineEmits<{
   ( e: 'open-guitar', chordName: string, chordType: string ): void;
   ( e: 'select-chord', chordName: string ): void;
 }>();
+
+const activeProgId = ref<string | null>( null );
+let progTimers: ReturnType<typeof setTimeout>[] = [];
+
+const clearProgressionTimers = () => {
+  progTimers.forEach( clearTimeout );
+  progTimers = [];
+  activeProgId.value = null;
+};
+
+onUnmounted( clearProgressionTimers );
+
+const getTriadChromas = ( chordName: string, type: string ): number[] => {
+  const root = chordName.replace( /(?:dim|m)$/i, '' );
+  const third = type === 'Major' ? 'M3' : 'm3';
+  const fifth = type === 'Dim' ? 'd5' : 'P5';
+  return [root, Note.transpose( root, third ), Note.transpose( root, fifth )]
+    .map( n => Note.chroma( n ) )
+    .filter( ( c ): c is number => c !== undefined );
+};
+
+const activeChromas = computed( () =>
+  new Set(
+    props.currentTriadNotes
+      .map( n => Note.chroma( n ) )
+      .filter( ( c ): c is number => c !== undefined )
+  )
+);
+
+const getSharedNoteLabel = ( chord: FamilyChordItem ): string | null => {
+  if ( activeChromas.value.size === 0 ) return null;
+  const chromas = getTriadChromas( chord.name, chord.type );
+  const shared = chromas.filter( c => activeChromas.value.has( c ) ).length;
+  if ( shared === 3 ) return 'Active (3/3)';
+  if ( shared > 0 ) return `${shared}/3 shared`;
+  return '0/3 shared';
+};
+
+const neighborSummary = computed( () => {
+  if ( props.selectedKeyIdx === null ) return null;
+  const iv = props.activeKeys[( props.selectedKeyIdx + 11 ) % 12];
+  const center = props.activeKeys[props.selectedKeyIdx];
+  const v = props.activeKeys[( props.selectedKeyIdx + 1 ) % 12];
+  if ( !iv || !center || !v ) return null;
+  return { iv: iv.major, center: center.major, v: v.major, vi: center.vi, dim: center.dim };
+} );
+
+const PROGRESSION_RECIPES = [
+  { id: 'pop', label: 'I → V → vi → IV', tag: 'Pop', degrees: ['I', 'V', 'vi', 'IV'] },
+  { id: 'jazz', label: 'ii → V → I', tag: 'Jazz', degrees: ['ii', 'V', 'I'] },
+  { id: 'classic', label: 'I → IV → V → I', tag: 'Rock', degrees: ['I', 'IV', 'V', 'I'] },
+];
+
+const playProgression = ( recipe: typeof PROGRESSION_RECIPES[number] ) => {
+  clearProgressionTimers();
+  activeProgId.value = recipe.id;
+
+  const sequence = recipe.degrees
+    .map( deg => props.familyChords.find( c => c.degree.toLowerCase() === deg.toLowerCase() ) )
+    .filter( ( c ): c is FamilyChordItem => !!c );
+
+  sequence.forEach( ( chord, stepIdx ) => {
+    const t = setTimeout( () => {
+      emit( 'select-chord', chord.name );
+      if ( stepIdx === sequence.length - 1 ) {
+        const endT = setTimeout( () => { activeProgId.value = null; }, 650 );
+        progTimers.push( endT );
+      }
+    }, stepIdx * 650 );
+    progTimers.push( t );
+  } );
+};
 </script>
 
 <template>
@@ -108,6 +182,58 @@ const emit = defineEmits<{
           </div>
         </div>
 
+        <!-- Why These 7 Chords Lit Up + Ring Role Legend -->
+        <div
+          v-if=" neighborSummary "
+          class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3"
+        >
+          <p class="text-[11px] font-black uppercase tracking-widest text-indigo-300">
+            Why These 7 Chords Lit Up
+          </p>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Every chord in <strong class="text-white">{{ neighborSummary.center }}</strong> sits inside a 3-slice cluster:
+            <strong class="text-cyan-300">{{ neighborSummary.iv }} (IV)</strong>,
+            <strong class="text-indigo-300">{{ neighborSummary.center }} (I)</strong>, and
+            <strong class="text-sky-300">{{ neighborSummary.v }} (V)</strong>.
+            Each inner minor wedge shares 2 of 3 notes with its outer Major neighbor, while
+            <strong class="text-fuchsia-300">{{ neighborSummary.dim }} (vii°)</strong> adds leading-tone pull back home.
+          </p>
+          <div class="flex flex-wrap gap-1.5 text-[10px] font-bold">
+            <span class="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/20">
+              Outer: Major Pillars
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/20">
+              Middle: Relative Minors (2/3 shared)
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/20">
+              Inner: Dim Tension
+            </span>
+          </div>
+        </div>
+
+        <!-- 1-Click Progression Recipes -->
+        <div class="space-y-2">
+          <p class="text-[10px] font-black uppercase tracking-widest text-slate-400">
+            Play Lit-Up Progressions
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <button
+              v-for=" recipe in PROGRESSION_RECIPES "
+              :key="recipe.id"
+              type="button"
+              @click="playProgression( recipe )"
+              class="px-3 py-2 rounded-xl border text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+              :class="activeProgId === recipe.id
+                ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'
+                : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10 hover:text-white'"
+            >
+              <span>▶</span>
+              <span>{{ recipe.label }}</span>
+              <span class="text-[9px] uppercase tracking-wider text-slate-500">{{ recipe.tag }}</span>
+            </button>
+          </div>
+        </div>
+
         <div class="grid grid-cols-2 gap-2">
           <div
             v-for=" chord in familyChords "
@@ -130,8 +256,16 @@ const emit = defineEmits<{
                 {{ chord.type }}
               </div>
             </div>
-            <div>
-              <p class="text-[16px] font-black text-slate-100 italic leading-tight">{{ chord.name }}</p>
+            <div class="w-full">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-[16px] font-black text-slate-100 italic leading-tight">{{ chord.name }}</p>
+                <span
+                  v-if=" getSharedNoteLabel( chord ) "
+                  class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-black/30 text-slate-300"
+                >
+                  {{ getSharedNoteLabel( chord ) }}
+                </span>
+              </div>
               <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mt-1">{{ chord.desc }}</p>
             </div>
           </div>

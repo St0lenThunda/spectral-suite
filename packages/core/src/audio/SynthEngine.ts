@@ -6,6 +6,7 @@ import {
   makeDistortionCurve,
   playDistortionVoice,
   playElectricVoice,
+  playHarmonicVoice,
   playOverdriveVoice,
   playPluckedVoice,
   playRetroVoice,
@@ -27,7 +28,7 @@ import {
  * SAMPLED:      Plays real instrument samples loaded from CDN/IndexedDB.
  *               Falls back to PURE if no samples are loaded.
  */
-export type TonePreset = 'RETRO' | 'PLUCKED' | 'ELECTRIC' | 'STEEL_STRING' | 'OVERDRIVE' | 'DISTORTION' | 'PURE' | 'SAMPLED';
+export type TonePreset = 'HARMONIC' | 'RETRO' | 'PLUCKED' | 'ELECTRIC' | 'STEEL_STRING' | 'OVERDRIVE' | 'DISTORTION' | 'PURE' | 'SAMPLED';
 
 /**
  * SynthEngine
@@ -47,8 +48,8 @@ export class SynthEngine {
   private context: AudioContext | null = null;
   private gainNode: GainNode | null = null;
 
-  // Default to Nylon (Plucked)
-  private currentPreset: TonePreset = 'PLUCKED';
+  // Default to clear band-limited PeriodicWave harmonic tone
+  private currentPreset: TonePreset = 'HARMONIC';
 
   // Excitation Buffers (Generated once for Karplus-Strong noise bursts)
   private buffers: { [key: string]: AudioBuffer } = {};
@@ -137,11 +138,24 @@ export class SynthEngine {
     // Master Low Pass Filter (Removes digital harshness)
     const masterFilter = this.context.createBiquadFilter();
     masterFilter.type = 'lowpass';
-    masterFilter.frequency.value = 3500;
+    masterFilter.frequency.value = 4500;
     masterFilter.Q.value = 0.5;
 
     this.gainNode.connect( masterFilter );
-    masterFilter.connect( this.context.destination );
+
+    // Soft-knee compressor prevents digital clipping when summing polyphonic chords
+    if ( typeof this.context.createDynamicsCompressor === 'function' ) {
+      const compressor = this.context.createDynamicsCompressor();
+      compressor.threshold.setValueAtTime( -12, this.context.currentTime );
+      compressor.knee.setValueAtTime( 12, this.context.currentTime );
+      compressor.ratio.setValueAtTime( 6, this.context.currentTime );
+      compressor.attack.setValueAtTime( 0.003, this.context.currentTime );
+      compressor.release.setValueAtTime( 0.12, this.context.currentTime );
+      masterFilter.connect( compressor );
+      compressor.connect( this.context.destination );
+    } else {
+      masterFilter.connect( this.context.destination );
+    }
 
     // Pre-generate colored noise buffers for Karplus-Strong
     if ( !this.buffers['white'] ) {
@@ -185,8 +199,8 @@ export class SynthEngine {
     const now = this.context.currentTime;
     const duration = durationMs / 1000;
 
-    // Scale volume to prevent clipping
-    const noteVolume = 0.3 / notes.length;
+    // RMS power scaling (1 / sqrt(N)) keeps polyphonic chords balanced without clipping
+    const noteVolume = 0.35 / Math.sqrt( notes.length );
 
     notes.forEach( noteName => {
       // Robust Frequency Resolution
@@ -219,6 +233,9 @@ export class SynthEngine {
     };
 
     switch ( this.currentPreset ) {
+      case 'HARMONIC':
+        playHarmonicVoice( vc, freq, volume, duration, now );
+        break;
       case 'PLUCKED':
         playPluckedVoice( vc, freq, volume, duration, now );
         break;

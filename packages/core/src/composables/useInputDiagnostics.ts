@@ -25,7 +25,15 @@ export interface DiagnosticIssue {
  * to avoid creating duplicate AudioWorkletNodes which can cause performance issues.
  */
 export function useInputDiagnostics() {
-  const { isInitialized, getContext, getAnalyser } = useAudioEngine();
+  const {
+    isInitialized,
+    isOutputOnly,
+    isLoopbackActive,
+    hasVirtualInput,
+    error: engineError,
+    getContext,
+    getAnalyser,
+  } = useAudioEngine();
   const platform = usePlatformStore();
 
   // Local volume monitoring (lightweight, no worklet)
@@ -112,8 +120,25 @@ export function useInputDiagnostics() {
       });
     }
 
+    // 1b. Output-only fallback mode (no physical or virtual mic found)
+    if (isOutputOnly.value) {
+      issues.push({
+        id: 'output-only',
+        message: 'Output-only mode (no microphone detected).',
+        severity: 'warning',
+        action: 'Synths and drones work. Connect a mic or install BlackHole for live input.',
+      });
+    } else if (engineError.value && isMicGranted.value !== false) {
+      issues.push({
+        id: 'engine-error',
+        message: engineError.value,
+        severity: 'error',
+        action: 'Check your audio device settings.',
+      });
+    }
+
     // 2. Mic permission required (not granted yet, or actively denied)
-    if (isMicGranted.value === false) {
+    if (!isOutputOnly.value && isMicGranted.value === false) {
       issues.push({
         id: 'mic-denied',
         message: 'Mic access required',
@@ -123,7 +148,7 @@ export function useInputDiagnostics() {
     }
 
     // 3. No volume detected at all (using debounced state to prevent jitter)
-    if ( isInitialized.value && isContextRunning.value && stableNoInput.value ) {
+    if ( isInitialized.value && !isOutputOnly.value && isContextRunning.value && stableNoInput.value ) {
       issues.push({
         id: 'no-input',
         message: 'No audio input detected.',
@@ -261,6 +286,9 @@ export function useInputDiagnostics() {
     isVolumeDetected,
     isGateTooHigh,
     isProModeActive,
+    isOutputOnly,
+    isLoopbackActive,
+    hasVirtualInput,
     inputLevel,
 
     // Issue management

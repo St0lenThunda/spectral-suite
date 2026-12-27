@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useAudioEngine } from '@spectralsuite/core'
-import { ref } from 'vue'
 import ScaleSleuthModule from '../../tonic/src/modules/scalesleuth/ScaleSleuthModule.vue'
 
 const { init, isInitialized, error } = useAudioEngine()

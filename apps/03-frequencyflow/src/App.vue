@@ -84,7 +84,7 @@ const render = () => {
     const data = new Uint8Array( analyser.frequencyBinCount );
     analyser.getByteFrequencyData( data );
     const nyquist = analyser.context.sampleRate / 2;
-    if ( mag ) mag.draw( data, nyquist, frozenData.value, scaleMode.value, peakHoldData.value, showInstrumentLabels.value, INSTRUMENT_RANGES, showHarmonics.value, dominantFreq.value );
+    if ( mag ) mag.draw( data, nyquist, data.length, frozenData.value, scaleMode.value, peakHoldData.value, showInstrumentLabels.value, INSTRUMENT_RANGES, showHarmonics.value, dominantFreq.value );
   }
   
 
@@ -168,7 +168,7 @@ onMounted( async () => {
     await nextTick();
     if ( oscCanvas.value ) osc = new Oscilloscope( oscCanvas.value, analyser );
     if ( specCanvas.value ) spec = new Spectrogram( specCanvas.value, analyser );
-    if ( magCanvas.value ) mag = new MagnitudeSpectrum( magCanvas.value, analyser );
+    if ( magCanvas.value ) mag = new MagnitudeSpectrum( magCanvas.value );
     render();
   }
 } );

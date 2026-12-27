@@ -22,8 +22,8 @@ describe( 'MetronomeEngine', () => {
     expect( metronome.getIsPlaying() ).toBe( false );
   } );
 
-  it( 'starts and stops correctly', () => {
-    metronome.start();
+  it( 'starts and stops correctly', async () => {
+    await metronome.start();
     expect( metronome.getIsPlaying() ).toBe( true );
     // Note: mockAudioContext.resume is a global mock, hard to spy on here 
     // without exporting it or spying on window.AudioContext instance.

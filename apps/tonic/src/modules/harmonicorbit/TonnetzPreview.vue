@@ -26,7 +26,7 @@ import TonnetzLattice from '../../components/TonnetzLattice.vue';
 
 // ─── COMPOSABLES ────────────────────────────────────────────────────
 
-const { pitchClassName, pitchClassIndex } = useHarmonicTheory();
+const { resolveOrbitTriad } = useHarmonicTheory();
 
 // ─── INJECT SELECTION STATE ─────────────────────────────────────────
 
@@ -62,52 +62,8 @@ const isExpanded = ref( false );
  */
 const highlightNotes = computed<string[]>( () => {
   if ( !selection || selection.selectedKeyIdx.value === null ) return [];
-
-  const keys = selection.activeKeys.value;
-  const idx = selection.selectedKeyIdx.value;
-  const key = keys[idx];
-  if ( !key ) return [];
-
-  const type = selection.selectedType.value;
-
-  // Determine the root note based on the selected chord type
-  let rootName = '';
-  let triadType: 'major' | 'minor' = 'major';
-
-  if ( type === 'major' ) {
-    rootName = key.major;
-    triadType = 'major';
-  } else if ( type === 'ii' ) {
-    rootName = key.ii.replace( 'm', '' );
-    triadType = 'minor';
-  } else if ( type === 'iii' ) {
-    rootName = key.iii.replace( 'm', '' );
-    triadType = 'minor';
-  } else if ( type === 'vi' || type === 'minor' ) {
-    rootName = key.vi.replace( 'm', '' );
-    triadType = 'minor';
-  } else if ( type === 'dim' ) {
-    rootName = key.dim.replace( 'dim', '' );
-    triadType = 'minor'; // Using minor shape for display simplicity
-  }
-
-  if ( !rootName ) return [];
-
-  const rootPc = pitchClassIndex( rootName );
-
-  if ( triadType === 'major' ) {
-    return [
-      rootName,
-      pitchClassName( rootPc + 4 ), // Major 3rd
-      pitchClassName( rootPc + 7 )  // Perfect 5th
-    ];
-  } else {
-    return [
-      rootName,
-      pitchClassName( rootPc + 3 ), // minor 3rd
-      pitchClassName( rootPc + 7 )  // Perfect 5th
-    ];
-  }
+  const key = selection.activeKeys.value[selection.selectedKeyIdx.value];
+  return resolveOrbitTriad( key, selection.selectedType.value )?.notes ?? [];
 } );
 
 /**

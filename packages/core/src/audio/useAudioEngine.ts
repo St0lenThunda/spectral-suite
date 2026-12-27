@@ -1,4 +1,4 @@
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { defineStore, storeToRefs } from 'pinia';
 import { AudioEngine } from './AudioEngine';
 import { PitchNodePool } from './PitchNodePool';
@@ -6,6 +6,8 @@ import { PitchNodePool } from './PitchNodePool';
 export const useAudioEngineStore = defineStore('audioEngine', () => {
   const engine = AudioEngine.getInstance();
   const isInitialized = ref( engine.initialized );
+  const isOutputOnly = ref( engine.outputOnly );
+  const isLoopbackActive = ref( engine.isLoopbackActive );
   const error = ref<string | null>( null );
   const inputGain = ref( 1.0 );
   const activeConsumers = ref( 0 );
@@ -14,6 +16,18 @@ export const useAudioEngineStore = defineStore('audioEngine', () => {
   const selectedDeviceId = ref<string>( '' );
   const selectedOutputId = ref<string>( '' );
   let suspendTimer: any = null;
+
+  const virtualInputDevices = computed( () =>
+    availableDevices.value.filter( d => AudioEngine.isVirtualLoopbackLabel( d.label ) )
+  );
+
+  const hasVirtualInput = computed( () => virtualInputDevices.value.length > 0 );
+
+  const isLoopbackFeedbackRisk = computed( () => {
+    if ( !isLoopbackActive.value || !selectedOutputId.value ) return false;
+    const outDevice = availableOutputDevices.value.find( d => d.deviceId === selectedOutputId.value );
+    return AudioEngine.isVirtualLoopbackLabel( outDevice?.label );
+  } );
 
   const updateDeviceList = async () => {
     const devices = await engine.getDevices();
@@ -34,6 +48,10 @@ export const useAudioEngineStore = defineStore('audioEngine', () => {
     try {
       await engine.setDevice( deviceId );
       selectedDeviceId.value = deviceId;
+      isInitialized.value = engine.initialized;
+      isOutputOnly.value = engine.outputOnly;
+      isLoopbackActive.value = engine.isLoopbackActive;
+      error.value = null;
       // Pre-warm again on new device
       const ctx = engine.getContext();
       if ( ctx ) {
@@ -45,9 +63,15 @@ export const useAudioEngineStore = defineStore('audioEngine', () => {
   };
 
   const selectOutputDevice = async ( deviceId: string ) => {
+    const outDevice = availableOutputDevices.value.find( d => d.deviceId === deviceId );
+    if ( isLoopbackActive.value && AudioEngine.isVirtualLoopbackLabel( outDevice?.label ) ) {
+      error.value = 'Blocked output routing to virtual loopback device to prevent audio feedback.';
+      return;
+    }
     try {
       await engine.setOutputDevice( deviceId );
       selectedOutputId.value = deviceId;
+      error.value = null;
     } catch ( err: any ) {
       console.warn( 'Output selection error:', err );
     }
@@ -74,6 +98,8 @@ export const useAudioEngineStore = defineStore('audioEngine', () => {
     try {
       await engine.init( selectedDeviceId.value || undefined );
       isInitialized.value = true;
+      isOutputOnly.value = engine.outputOnly;
+      isLoopbackActive.value = engine.isLoopbackActive;
       inputGain.value = engine.getGain();
       error.value = null;
 
@@ -85,6 +111,16 @@ export const useAudioEngineStore = defineStore('audioEngine', () => {
         PitchNodePool.warmUp( ctx ).catch( e => console.warn( 'PitchNodePool warmUp failed:', e ) );
       }
     } catch ( err: any ) {
+      // Fallback to output-only mode when no physical or virtual mic exists
+      if ( err?.name === 'NotFoundError' || err?.name === 'DevicesNotFoundError' ) {
+        await engine.initOutputOnly();
+        isInitialized.value = true;
+        isOutputOnly.value = true;
+        isLoopbackActive.value = false;
+        error.value = 'No microphone detected. Running in output-only mode.';
+        await updateDeviceList();
+        return;
+      }
       error.value = err.message; // Propagate error properly to the store
     }
   };
@@ -133,6 +169,11 @@ export const useAudioEngineStore = defineStore('audioEngine', () => {
 
   return {
     isInitialized,
+    isOutputOnly,
+    isLoopbackActive,
+    virtualInputDevices,
+    hasVirtualInput,
+    isLoopbackFeedbackRisk,
     error,
     inputGain,
     activeConsumers,
@@ -152,7 +193,12 @@ export const useAudioEngineStore = defineStore('audioEngine', () => {
     getContext,
     resume: () => engine.resume(),
     suspend: () => engine.suspend(),
-    close: () => engine.close()
+    close: async () => {
+      await engine.close();
+      isInitialized.value = false;
+      isOutputOnly.value = false;
+      isLoopbackActive.value = false;
+    }
   };
 });
 

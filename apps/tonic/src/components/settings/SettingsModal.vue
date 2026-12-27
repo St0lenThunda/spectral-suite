@@ -44,7 +44,7 @@ const emit = defineEmits<{
     >
       <!-- Backdrop -->
       <div
-        class="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        class="absolute inset-0 bg-black/60 backdrop-blur-sm overscroll-contain"
         @click="$emit( 'close' )"
       ></div>
 
@@ -77,7 +77,7 @@ const emit = defineEmits<{
         </div>
 
         <!-- Scrollable Content -->
-        <div class="flex-1 overflow-y-auto custom-scrollbar p-6 md:p-8">
+        <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scrollbar p-6 md:p-8">
           <SettingsView
             :initial-tab="initialTab || 'platform'"
             :tools="tools"

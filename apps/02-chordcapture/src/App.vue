@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useAudioEngine } from '@spectralsuite/core'
-import { ref } from 'vue'
 import ChordCaptureModule from '../../tonic/src/modules/chordcapture/ChordCaptureModule.vue'
 
 const { init, isInitialized, error } = useAudioEngine()

@@ -48,6 +48,7 @@ describe( 'MagnitudeSpectrum', () => {
     visualizer.draw(
       new Uint8Array(1024),
       22050,
+      1024,
       null,
       'linear',
       null,

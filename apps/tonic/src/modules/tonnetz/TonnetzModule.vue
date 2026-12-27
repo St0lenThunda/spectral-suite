@@ -17,9 +17,10 @@
  * @module modules/tonnetz/TonnetzModule
  */
 
-import { ref, computed, provide, onActivated, onDeactivated } from 'vue';
+import { ref, computed, provide, watch, onMounted, onUnmounted, onActivated, onDeactivated } from 'vue';
 import {
-  useAudioEngine
+  useAudioEngine,
+  useHarmonicOrbit
 } from '@spectralsuite/core';
 // Chord import removed — usage was commented out during refactor
 import { useHarmonicTheory } from '../../composables/useHarmonicTheory';
@@ -31,6 +32,7 @@ import {
 } from '../../composables/harmonicKeys';
 import TonnetzLattice from '../../components/TonnetzLattice.vue';
 import HarmonicDNA from '../../components/HarmonicDNA.vue';
+import OrbitTonnetzBridge from './components/OrbitTonnetzBridge.vue';
 import LocalSettingsDrawer from '../../components/settings/LocalSettingsDrawer.vue';
 import SettingsTrigger from '../../components/settings/SettingsTrigger.vue';
 import EngineSettings from '../../components/settings/EngineSettings.vue';
@@ -40,10 +42,12 @@ import type { ScoredSuggestion, SongEntry } from '@spectralsuite/core';
 // ─── COMPOSABLES ────────────────────────────────────────────────────
 
 const { activate, deactivate, isInitialized } = useAudioEngine();
+const harmonicOrbit = useHarmonicOrbit();
 const {
   playTriad,
   pitchClassName,
   pitchClassIndex,
+  resolveOrbitTriad,
   PITCH_CLASSES
 } = useHarmonicTheory();
 
@@ -64,18 +68,53 @@ const {
 
 const activeComparisonPath = ref<any[]>( [] );
 
-// ─── AUDIO ENGINE LIFECYCLE ─────────────────────────────────────────
-// Register when mounted, unregister when unmounted
-onActivated( () => {
+const syncFromHarmonicOrbit = () => {
+  const idx = harmonicOrbit.selectedKeyIdx.value;
+  if ( idx === null ) return;
+
+  const type = harmonicOrbit.selectedType.value;
+  const key = harmonicOrbit.activeKeys.value[idx];
+  const triad = resolveOrbitTriad( key, type );
+  if ( !triad ) return;
+
+  centerNote.value = triad.root;
+  injectedKeyIdx.value = idx;
+  injectedType.value = type;
+  selectTriad( triad.notes[0], triad.notes[1], triad.notes[2], triad.type );
+};
+
+const handleEnter = () => {
   activate();
   initDatabase();
+  syncFromHarmonicOrbit();
   console.log( 'TonnetzModule: Database status:', { isDatabaseReady: isDatabaseReady.value, isImporting: isImporting.value } );
-} );
+};
+
+// ─── AUDIO ENGINE LIFECYCLE ─────────────────────────────────────────
+onMounted( handleEnter );
+onActivated( handleEnter );
+onUnmounted( () => deactivate() );
 onDeactivated( () => deactivate() );
 
 // ─── EMITS ──────────────────────────────────────────────────────────
 
-const emit = defineEmits( ['back', 'reset'] );
+const props = defineProps<{
+  fromOrbit?: boolean;
+}>();
+
+const emit = defineEmits( ['back', 'reset', 'back-to-orbit'] );
+
+const showOrbitBridge = ref( !!props.fromOrbit );
+
+watch( () => props.fromOrbit, ( val ) => {
+  showOrbitBridge.value = !!val;
+} );
+
+const handleOrbitKeySelect = ( idx: number, type: 'major' | 'minor' = 'major' ) => {
+  harmonicOrbit.setSelectedKeyIdx( idx );
+  harmonicOrbit.setSelectedType( type );
+  syncFromHarmonicOrbit();
+};
 
 // ─── STATE ──────────────────────────────────────────────────────────
 
@@ -313,11 +352,29 @@ const applyR = () => {
  * @param n3 - Third pitch class name (5th)
  * @param type - Whether this triad is Major or minor
  */
+const syncOrbitFromTriad = ( root: string, type: 'major' | 'minor' ) => {
+  const targetPc = pitchClassIndex( root );
+  const keys = harmonicOrbit.activeKeys.value;
+
+  const idx = keys.findIndex( ( entry ) => {
+    const candidate = type === 'major' ? entry.major : entry.vi.replace( /m$/, '' );
+    return pitchClassIndex( candidate ) === targetPc;
+  } );
+
+  if ( idx >= 0 ) {
+    harmonicOrbit.setSelectedKeyIdx( idx );
+    harmonicOrbit.setSelectedType( type );
+    injectedKeyIdx.value = idx;
+    injectedType.value = type;
+  }
+};
+
 const selectTriad = async ( n1: string, n2: string, n3: string, type: 'major' | 'minor' ) => {
   selectedTriad.value = [n1, n2, n3];
   selectedTriadType.value = type;
   selectedRoot.value = n1;
   injectedTriadNotes.value = [n1, n2, n3];
+  syncOrbitFromTriad( n1, type );
 
   // Play the triad (using the shared playTriad from useHarmonicTheory)
   playTriad( n1, type );
@@ -447,6 +504,19 @@ const resetLattice = () => {
         </p>
       </div>
       <div class="flex items-center gap-3">
+        <!-- Orbit Side-by-Side Toggle -->
+        <button
+          type="button"
+          @click="showOrbitBridge = !showOrbitBridge"
+          class="px-3 py-2 rounded-xl border text-[10px] font-black uppercase tracking-wider transition-all active:scale-95"
+          :class="showOrbitBridge
+            ? 'bg-indigo-500/20 border-indigo-500/50 text-indigo-300'
+            : 'bg-white/5 border-white/10 text-slate-400 hover:bg-white/10 hover:text-white'"
+          title="Toggle Side-by-Side Harmonic Orbit Bridge"
+        >
+          🪐 Orbit Sync
+        </button>
+
         <!-- Reset Button -->
         <button
           @click="resetLattice"
@@ -506,11 +576,70 @@ const resetLattice = () => {
       </template>
     </LocalSettingsDrawer>
 
+    <!-- Three-Panel Orbit + Tonnetz Bridge (50% Left Circle, 50% Right Lattice, 100% Bottom Explanations) -->
+    <div
+      v-if=" showOrbitBridge "
+      class="space-y-6"
+    >
+      <!-- Top Row: 50% / 50% -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+        <!-- Left 50%: Interactive Orbit Circle Only -->
+        <div>
+          <OrbitTonnetzBridge
+            mode="wheel"
+            :selected-triad="selectedTriad"
+            :selected-triad-type="selectedTriadType"
+            :last-transform="lastTransform"
+            @select-orbit-key="handleOrbitKeySelect"
+            @close="showOrbitBridge = false"
+            @back-to-orbit="emit( 'back-to-orbit' )"
+          />
+        </div>
+
+        <!-- Right 50%: Interactive Tonnetz Ladder Only -->
+        <div>
+          <div
+            class="glass-container p-6 w-full h-full flex flex-col justify-center animate-in fade-in zoom-in-95 duration-700"
+            style="animation-delay: 0.1s"
+          >
+            <div class="relative overflow-hidden rounded-2xl bg-spectral-950/50 border border-white/5">
+              <TonnetzLattice
+                :width="650"
+                :height="450"
+                :center-note="centerNote"
+                :path="currentPath"
+                :comparison-path="activeComparisonPath"
+                :highlight-triad="selectedTriad"
+                :suggested-notes="suggestions.map( s => s.chord.replace( /m$/, '' ) )"
+                :show-transform-labels="true"
+                @select-note="handleNodeSelect"
+                @select-triad="handleTriadSelect"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Panel (100% Width): All Verbose Correlation Text -->
+      <OrbitTonnetzBridge
+        mode="text"
+        :selected-triad="selectedTriad"
+        :selected-triad-type="selectedTriadType"
+        :last-transform="lastTransform"
+        @select-orbit-key="handleOrbitKeySelect"
+        @close="showOrbitBridge = false"
+        @back-to-orbit="emit( 'back-to-orbit' )"
+      />
+    </div>
+
     <!-- Main Content Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-      <!-- Tonnetz Lattice (Main Visualization) -->
-      <div class="lg:col-span-8 flex justify-center">
+      <!-- Tonnetz Lattice (Main Visualization when Orbit Bridge is closed) -->
+      <div
+        v-if=" !showOrbitBridge "
+        class="lg:col-span-8 flex justify-center"
+      >
         <div
           class="glass-container p-6 w-full animate-in fade-in zoom-in-95 duration-700"
           style="animation-delay: 0.1s"
@@ -601,7 +730,17 @@ const resetLattice = () => {
                 <span>Progression Ledger</span>
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
               </h4>
-              <span class="text-[9px] font-mono text-slate-600 uppercase">{{ chordHistory.length }} steps</span>
+              <div class="flex items-center gap-3">
+                <span class="text-[9px] font-mono text-slate-600 uppercase">{{ chordHistory.length }} steps</span>
+                <button
+                  type="button"
+                  @click="clearHistory()"
+                  class="px-2.5 py-1 rounded-lg bg-rose-500/10 border border-rose-500/20 text-[9px] font-black uppercase tracking-wider text-rose-400 hover:bg-rose-500/20 hover:text-rose-300 transition-all active:scale-95"
+                  title="Reset Progression Ledger"
+                >
+                  Reset
+                </button>
+              </div>
             </div>
 
             <div class="flex items-center gap-3 overflow-x-auto pb-4 custom-scrollbar px-1">

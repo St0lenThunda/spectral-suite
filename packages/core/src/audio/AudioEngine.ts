@@ -1,12 +1,22 @@
 
 export class AudioEngine {
   private static instance: AudioEngine;
+  private static readonly VIRTUAL_LOOPBACK_PATTERN = /blackhole|loopback|soundflower|vb-audio|virtual/i;
   private context: AudioContext | null = null;
   private stream: MediaStream | null = null;
   private source: MediaStreamAudioSourceNode | null = null;
   private analyser: AnalyserNode | null = null;
   private gainNode: GainNode | null = null;
   public initialized: boolean = false;
+  public outputOnly: boolean = false;
+  public isLoopbackActive: boolean = false;
+
+  /**
+   * Returns true if a device label matches a known virtual audio loopback driver.
+   */
+  public static isVirtualLoopbackLabel ( label?: string ): boolean {
+    return !!label && AudioEngine.VIRTUAL_LOOPBACK_PATTERN.test( label );
+  }
 
   private constructor() { }
 
@@ -39,36 +49,48 @@ export class AudioEngine {
       this.close();
     }
 
+    this.outputOnly = false;
+    this.isLoopbackActive = false;
     this.context = new ( window.AudioContext || ( window as any ).webkitAudioContext )();
 
     try {
-      /**
-       * We request "raw" audio without browser processing.
-       * 1. echoCancellation: false - Prevents the OS from switching to "VoIP mode" (which lowers sample rate/quality).
-       * 2. noiseSuppression: false - We want the full spectral content, even noise, for accurate analysis.
-       * 3. autoGainControl: false - Prevents the volume from "pumping" up and down.
-       */
-      // Simplified constraints for debugging
-      // const rawMode = isRawAudioMode.value;
-
-      // OPTIMIZATION: Default to Processed Audio for Tuner Stability
-      // 1. echoCancellation: true - Removes speaker feedback
-      // 2. noiseSuppression: true - Removes fan noise/hum (Fixes "Ghost G/Gb")
-      // 3. autoGainControl: false - KEEP FALSE. We want dynamics, not pumping volume.
-
-      const constraints: MediaStreamConstraints = {
+      // SANITIZATION: Never use { exact: 'default' }. 
+      // Browsers prefer undefined for the system default.
+      const targetDeviceId = ( deviceId === 'default' || !deviceId ) ? undefined : deviceId;
+      console.log( 'Initializing AudioEngine with deviceId:', targetDeviceId || 'System Default' );
+      
+      const highFidelityConstraints: MediaStreamConstraints = {
         audio: {
-          deviceId: deviceId ? { exact: deviceId } : undefined,
+          deviceId: targetDeviceId ? { exact: targetDeviceId } : undefined,
           echoCancellation: false,
           autoGainControl: false,
           noiseSuppression: false
         }
       };
 
-      console.log( 'Requesting raw audio input...', constraints );
-      const stream = await navigator.mediaDevices.getUserMedia( constraints );
-      console.log( 'Audio stream acquired:', stream.id );
-      stream.getTracks().forEach( t => console.log( 'Track:', t.label, t.readyState, t.enabled ) );
+      const basicConstraints: MediaStreamConstraints = {
+        audio: targetDeviceId ? { deviceId: { exact: targetDeviceId } } : true
+      };
+
+      let stream: MediaStream;
+      try {
+        console.log( 'Attempt 1: High Fidelity constraints...', highFidelityConstraints );
+        stream = await navigator.mediaDevices.getUserMedia( highFidelityConstraints );
+      } catch ( err ) {
+        console.warn( 'Attempt 1 failed:', err );
+        // FALLBACK LADDER: Trigger for any error (Overconstrained, NotFound, etc.)
+        try {
+          console.log( 'Attempt 2: Basic constraints (Device only)...', basicConstraints );
+          stream = await navigator.mediaDevices.getUserMedia( basicConstraints );
+        } catch ( secondErr ) {
+          console.warn( 'Attempt 2 failed:', secondErr );
+          console.log( 'Attempt 3: Absolute minimum constraints { audio: true }' );
+          stream = await navigator.mediaDevices.getUserMedia( { audio: true } );
+        }
+      }
+
+      console.log( 'Audio stream acquired successfully:', stream.id );
+      stream.getTracks().forEach( t => console.log( 'Track Info:', t.label, 'State:', t.readyState ) );
       this.stream = stream;
 
       // GUARD: Ensure context wasn't torn down during the async getUserMedia call
@@ -87,15 +109,14 @@ export class AudioEngine {
       }
 
       this.source = this.context.createMediaStreamSource( this.stream );
+      this.setupAnalyserGraph();
 
-      this.gainNode = this.context.createGain();
-      this.analyser = this.context.createAnalyser();
-      this.analyser.fftSize = 4096; // Increased from 2048 for better Bass resolution (10Hz vs 21Hz bins)
+      const activeTrack = this.stream.getAudioTracks()[0];
+      this.isLoopbackActive = AudioEngine.isVirtualLoopbackLabel( activeTrack?.label );
 
       // source -> gain -> analyser
-      this.source.connect( this.gainNode );
-      this.gainNode.connect( this.analyser );
-      console.log( 'Audio Graph Connected: Source -> Gain -> Analyser' );
+      this.source.connect( this.gainNode! );
+      console.log( 'Audio Graph Connected: Source -> Gain -> Analyser', this.isLoopbackActive ? '(Loopback)' : '' );
       this.initialized = true;
     } catch ( err ) {
       this.initialized = false;
@@ -113,27 +134,58 @@ export class AudioEngine {
   }
 
   /**
+   * Initializes an output-only AudioContext when no microphone input device is available.
+   */
+  public async initOutputOnly (): Promise<void> {
+    if ( !this.context || this.context.state === 'closed' ) {
+      this.context = new ( window.AudioContext || ( window as any ).webkitAudioContext )();
+    }
+    if ( this.context.state === 'suspended' ) {
+      await this.context.resume();
+    }
+
+    this.setupAnalyserGraph();
+    this.outputOnly = true;
+    this.isLoopbackActive = false;
+    this.initialized = true;
+  }
+
+  private setupAnalyserGraph (): void {
+    if ( !this.context ) return;
+    if ( !this.gainNode ) {
+      this.gainNode = this.context.createGain();
+    }
+    if ( !this.analyser ) {
+      this.analyser = this.context.createAnalyser();
+      this.analyser.fftSize = 4096; // Increased from 2048 for better Bass resolution (10Hz vs 21Hz bins)
+    }
+    this.gainNode.connect( this.analyser );
+  }
+
+  /**
    * Stops the media stream and closes the audio context to release resources.
    */
   public async close (): Promise<void> {
     this.initialized = false;
+    this.outputOnly = false;
+    this.isLoopbackActive = false;
     if ( this.stream ) {
       this.stream.getTracks().forEach( track => track.stop() );
       this.stream = null;
     }
 
     if ( this.source ) {
-      this.source.disconnect();
+      this.source.disconnect?.();
       this.source = null;
     }
 
     if ( this.gainNode ) {
-      this.gainNode.disconnect();
+      this.gainNode.disconnect?.();
       this.gainNode = null;
     }
 
     if ( this.analyser ) {
-      this.analyser.disconnect();
+      this.analyser.disconnect?.();
       this.analyser = null;
     }
 

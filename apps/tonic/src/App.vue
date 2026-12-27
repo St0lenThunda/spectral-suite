@@ -55,6 +55,7 @@ import ToastContainer from './components/ToastContainer.vue';
 import { useAudioEngine, StorageService } from '@spectralsuite/core'
 import { useDiagnosticToasts } from './composables/useDiagnosticToasts';
 import { useNavLayout } from './composables/useNavLayout';
+import { useActiveAudioSources } from './composables/useActiveAudioSources';
 import { useAcademyStore } from './stores/useAcademyStore';
 
 // Enable global diagnostic toast notifications
@@ -65,13 +66,16 @@ const { showNavs } = useNavLayout();
 const currentModule = ref( 'dashboard' )
 const activeLesson = ref<Lesson | null>( null )
 const academyStore = useAcademyStore();
-const { isInitialized, inputGain, setGain, getAnalyser } = useAudioEngine()
+const { isInitialized, isOutputOnly, isLoopbackActive, activeConsumers, inputGain, setGain, getAnalyser } = useAudioEngine()
+const { activeSources, isToolProducingAudio } = useActiveAudioSources()
+const currentTool = computed( () => ALL_TOOLS.find( t => t.id === currentModule.value ) || null )
 const volumeLevel = ref( 0 )
 let rafId: number | null = null
 
 // Modal State
 const showSettingsModal = ref( false );
 const settingsInitialTab = ref( 'platform' );
+const openedTonnetzFromOrbit = ref( false );
 
 const openSettings = ( tab: string = 'platform' ) => {
   settingsInitialTab.value = tab;
@@ -261,6 +265,49 @@ const handleGainChange = ( event: Event ) => {
           >SUITE</span></h1>
       </div>
 
+      <!-- Active / Running Tool Indicator -->
+      <div
+        v-if=" currentTool "
+        class="ml-4 hidden sm:flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-white/5 border border-white/10"
+      >
+        <span
+          class="w-2 h-2 rounded-full shrink-0"
+          :class="activeConsumers > 0 || isInitialized
+            ? (isOutputOnly ? 'bg-amber-400 animate-pulse' : (isLoopbackActive ? 'bg-sky-400 animate-pulse' : 'bg-emerald-400 animate-pulse'))
+            : 'bg-slate-500'"
+          :title="activeConsumers > 0 || isInitialized ? 'Tool running' : 'Tool standby'"
+        ></span>
+        <span class="text-sm leading-none">{{ currentTool.icon }}</span>
+        <span class="text-[10px] font-black uppercase tracking-[0.18em] text-white">{{ currentTool.name }}</span>
+      </div>
+
+      <!-- Background Audio Source Badges (e.g. Pocket Engine playing while on another tool) -->
+      <div
+        v-for=" source in activeSources "
+        :key="source.id"
+        v-show="currentModule !== source.id"
+        class="ml-2 hidden md:flex items-center gap-2 pl-3 pr-1.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/40"
+      >
+        <button
+          type="button"
+          @click="currentModule = source.id"
+          class="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-rose-200 hover:text-white transition-colors"
+          :title="`Audio playing from ${source.name} — click to open`"
+        >
+          <span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span>
+          <span>{{ source.icon }}</span>
+          <span>{{ source.name }}</span>
+          <span v-if="source.detail" class="text-rose-300/80 font-mono">· {{ source.detail }}</span>
+        </button>
+        <button
+          type="button"
+          @click="source.stop()"
+          class="w-5 h-5 rounded-full bg-rose-500/20 hover:bg-rose-500 text-rose-200 hover:text-white flex items-center justify-center text-[9px] transition-colors"
+          :title="`Stop ${source.name}`"
+          :aria-label="`Stop ${source.name}`"
+        >■</button>
+      </div>
+
       <div class="ml-auto flex gap-6">
         <button
           @click="currentModule = 'dashboard'"
@@ -311,7 +358,7 @@ const handleGainChange = ( event: Event ) => {
             v-for=" tool in activeTools "
             :key="tool.id"
             class="group relative p-8 rounded-[2.5rem] bg-white/5 border border-white/5 backdrop-blur-xl transition-all duration-500 hover:bg-white/8 hover:border-white/10 hover:-translate-y-2 cursor-pointer overflow-hidden"
-            @click="currentModule = tool.id"
+            @click="openedTonnetzFromOrbit = false; currentModule = tool.id"
           >
             <!-- Decorative Glow -->
             <div
@@ -391,11 +438,13 @@ const handleGainChange = ( event: Event ) => {
       <HarmonicOrbitModule
         v-else-if=" currentModule === 'harmonicorbit' && enabledTools.harmonicorbit "
         @back="currentModule = 'dashboard'"
-        @navigate-tonnetz="currentModule = 'tonnetz'"
+        @navigate-tonnetz="openedTonnetzFromOrbit = true; currentModule = 'tonnetz'"
       />
       <TonnetzModule
         v-else-if=" currentModule === 'tonnetz' && enabledTools.tonnetz "
-        @back="currentModule = 'dashboard'"
+        :from-orbit="openedTonnetzFromOrbit"
+        @back="openedTonnetzFromOrbit = false; currentModule = 'dashboard'"
+        @back-to-orbit="openedTonnetzFromOrbit = false; currentModule = 'harmonicorbit'"
       />
       <ChordForgeModule
         v-else-if=" currentModule === 'chordforge' && enabledTools.chordforge "
@@ -522,25 +571,70 @@ const handleGainChange = ( event: Event ) => {
           <span
             class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">{{ isInitialized ? 'Synced' : 'Standby' }}</span>
         </div>
+
+        <!-- Active Audio Source Indicator -->
+        <div
+          v-for=" source in activeSources "
+          :key="'bar-' + source.id"
+          class="flex items-center gap-2 px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 shrink-0"
+        >
+          <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span>
+          <button
+            type="button"
+            @click="currentModule = source.id"
+            class="text-[10px] font-black uppercase tracking-wider text-rose-200 hover:text-white transition-colors"
+            :title="`Audio source: ${source.name}`"
+          >
+            {{ source.icon }} {{ source.name }}
+            <span v-if="source.detail" class="text-rose-300/80 font-mono">({{ source.detail }})</span>
+          </button>
+          <button
+            type="button"
+            @click="source.stop()"
+            class="text-[9px] text-rose-300 hover:text-white px-1"
+            :title="`Stop ${source.name}`"
+            :aria-label="`Stop ${source.name}`"
+          >■</button>
+        </div>
       </div>
 
-      <!-- Quick Switcher Dots -->
-      <div class="ml-auto flex gap-2">
+      <!-- Quick Switcher & Running Tool Indicator -->
+      <div class="ml-auto flex items-center gap-3">
         <div
-          v-for=" tool in activeTools "
-          :key="tool.id"
-          class="w-2 h-2 rounded-full transition-all cursor-pointer"
-          :class="currentModule === tool.id ? 'bg-indigo-400 w-6' : 'bg-white/10 hover:bg-white/30'"
-          @click="currentModule = tool.id"
-          :title="tool.name"
-        ></div>
-        <div class="w-px h-3 bg-white/10 mx-1"></div>
-        <div
-          class="w-2 h-2 rounded-full transition-all cursor-pointer"
-          :class="currentModule === 'dashboard' ? 'bg-white w-6' : 'bg-white/10 hover:bg-white/30'"
-          @click="currentModule = 'dashboard'"
-          title="Tonic"
-        ></div>
+          v-if=" currentTool "
+          class="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/5 border border-white/10"
+        >
+          <span
+            class="w-1.5 h-1.5 rounded-full"
+            :class="activeConsumers > 0 || isInitialized ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'"
+          ></span>
+          <span class="text-xs leading-none">{{ currentTool.icon }}</span>
+          <span class="text-[9px] font-black uppercase tracking-widest text-slate-200">{{ currentTool.name }}</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            v-for=" tool in activeTools "
+            :key="tool.id"
+            type="button"
+            class="h-2.5 rounded-full transition-all cursor-pointer flex items-center justify-center"
+            :class="currentModule === tool.id
+              ? (isToolProducingAudio(tool.id) ? 'bg-rose-400 w-7 shadow-[0_0_8px_rgba(251,113,133,0.7)]' : 'bg-indigo-400 w-7 shadow-[0_0_8px_rgba(129,140,248,0.6)]')
+              : (isToolProducingAudio(tool.id) ? 'bg-rose-400 w-2.5 animate-pulse shadow-[0_0_8px_rgba(251,113,133,0.7)]' : 'bg-white/15 hover:bg-white/35 w-2.5')"
+            @click="openedTonnetzFromOrbit = false; currentModule = tool.id"
+            :title="isToolProducingAudio(tool.id) ? `${tool.name} (Playing Audio)` : (currentModule === tool.id ? `${tool.name} (Viewing)` : `Switch to ${tool.name}`)"
+            :aria-label="tool.name"
+          ></button>
+          <div class="w-px h-3 bg-white/10 mx-1"></div>
+          <button
+            type="button"
+            class="h-2.5 rounded-full transition-all cursor-pointer"
+            :class="currentModule === 'dashboard' ? 'bg-white w-7' : 'bg-white/15 hover:bg-white/35 w-2.5'"
+            @click="currentModule = 'dashboard'"
+            title="Tonic Dashboard"
+            aria-label="Tonic Dashboard"
+          ></button>
+        </div>
       </div>
     </div>
   </div>

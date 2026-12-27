@@ -14,6 +14,9 @@ const {
   isVolumeDetected,
   isGateTooHigh,
   isProModeActive,
+  isOutputOnly,
+  isLoopbackActive,
+  hasVirtualInput,
   inputLevel,
   activeIssues,
   overallHealth,
@@ -39,10 +42,13 @@ const healthLabel = {
  * Quick Speaker Test
  * Creates a standalone context to verify system output.
  */
-const testSpeaker = () => {
+const testSpeaker = async () => {
   console.log( '[Diagnostics] Testing Speaker...' );
   try {
     const ctx = new ( window.AudioContext || ( window as any ).webkitAudioContext )();
+    if ( ctx.state === 'suspended' ) {
+      await ctx.resume();
+    }
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
 
@@ -142,7 +148,9 @@ const testSpeaker = () => {
           ></div>
           <span class="text-[10px] font-black uppercase tracking-widest text-slate-400">Engine</span>
         </div>
-        <p class="text-xs text-white font-bold">{{ isContextRunning ? 'Running' : 'Suspended' }}</p>
+        <p class="text-xs text-white font-bold">
+          {{ isOutputOnly ? 'Output-Only' : (isContextRunning ? 'Running' : 'Suspended') }}
+        </p>
       </div>
 
       <!-- Volume Detection -->
@@ -174,11 +182,15 @@ const testSpeaker = () => {
         <div class="flex items-center gap-2 mb-1">
           <div
             class="w-2 h-2 rounded-full"
-            :class="isProModeActive ? 'bg-amber-500' : 'bg-slate-600'"
+            :class="isLoopbackActive ? 'bg-sky-400' : (isProModeActive ? 'bg-amber-500' : 'bg-slate-600')"
           ></div>
-          <span class="text-[10px] font-black uppercase tracking-widest text-slate-400">Pro Mode</span>
+          <span class="text-[10px] font-black uppercase tracking-widest text-slate-400">
+            {{ isLoopbackActive ? 'Loopback' : 'Pro Mode' }}
+          </span>
         </div>
-        <p class="text-xs text-white font-bold">{{ isProModeActive ? 'Enabled' : 'Disabled' }}</p>
+        <p class="text-xs text-white font-bold">
+          {{ isLoopbackActive ? 'BlackHole / Virtual' : (isProModeActive ? 'Enabled' : (hasVirtualInput ? 'Virtual Ready' : 'Disabled')) }}
+        </p>
       </div>
 
       <!-- Output Test (New) -->

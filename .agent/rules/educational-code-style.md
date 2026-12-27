@@ -1,0 +1,1 @@
+/Users/thunda/.agent/rules/educational-code-style.md

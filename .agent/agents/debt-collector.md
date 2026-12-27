@@ -1,0 +1,1 @@
+/Users/thunda/.agent/agents/debt-collector.md

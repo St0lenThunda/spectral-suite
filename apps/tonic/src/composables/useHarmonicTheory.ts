@@ -353,15 +353,70 @@ export function useHarmonicTheory () {
     return PITCH_CLASSES[( ( pc % 12 ) + 12 ) % 12]!;
   };
 
+  const ENHARMONIC_MAP: Record<string, string> = {
+    Db: 'C#',
+    'D#': 'Eb',
+    Gb: 'F#',
+    'G#': 'Ab',
+    'A#': 'Bb'
+  };
+
   /**
    * Converts a note name to its pitch class index (0-11).
    *
-   * @param name - A note name (e.g. 'C', 'F#', 'Bb')
+   * @param name - A note name (e.g. 'C', 'F#', 'Bb', 'Gb')
    * @returns The pitch class index, or 0 if not found
    */
   const pitchClassIndex = ( name: string ): number => {
-    const idx = PITCH_CLASSES.indexOf( name );
+    const normalized = ENHARMONIC_MAP[name] ?? name;
+    const idx = PITCH_CLASSES.indexOf( normalized );
     return idx >= 0 ? idx : 0;
+  };
+
+  /**
+   * Resolves a Harmonic Orbit key entry and chord type into a concrete Tonnetz triad.
+   */
+  const resolveOrbitTriad = (
+    key: FifthsKeyEntry | undefined,
+    type: 'major' | 'minor' | 'dim' | 'ii' | 'iii' | 'vi'
+  ): { notes: [string, string, string]; root: string; type: 'major' | 'minor' } | null => {
+    if ( !key ) return null;
+
+    let rawRoot = '';
+    let triadType: 'major' | 'minor' = 'major';
+
+    if ( type === 'major' ) {
+      rawRoot = key.major;
+      triadType = 'major';
+    } else if ( type === 'ii' ) {
+      rawRoot = key.ii.replace( 'm', '' );
+      triadType = 'minor';
+    } else if ( type === 'iii' ) {
+      rawRoot = key.iii.replace( 'm', '' );
+      triadType = 'minor';
+    } else if ( type === 'vi' || type === 'minor' ) {
+      rawRoot = key.vi.replace( 'm', '' );
+      triadType = 'minor';
+    } else if ( type === 'dim' ) {
+      rawRoot = key.dim.replace( 'dim', '' );
+      triadType = 'minor';
+    }
+
+    if ( !rawRoot ) return null;
+
+    const rootPc = pitchClassIndex( rawRoot );
+    const root = pitchClassName( rootPc );
+    const thirdOffset = triadType === 'major' ? 4 : 3;
+
+    return {
+      root,
+      type: triadType,
+      notes: [
+        root,
+        pitchClassName( rootPc + thirdOffset ),
+        pitchClassName( rootPc + 7 )
+      ]
+    };
   };
 
   // ── Return Public API ───────────────────────────────────────────
@@ -387,6 +442,7 @@ export function useHarmonicTheory () {
     // Tonnetz utilities
     pitchClassName,
     pitchClassIndex,
+    resolveOrbitTriad,
 
     // Constants
     FIFTHS_KEYS,

@@ -93,7 +93,7 @@ watch( () => props.isOpen, ( newVal ) => {
             v-else
             class="bg-slate-800 rounded-2xl border border-slate-700 flex flex-col overflow-hidden shadow-2xl max-h-[70vh]"
           >
-            <div class="flex-1 flex flex-col animate-content-swell">
+            <div class="flex-1 min-h-0 flex flex-col animate-content-swell">
               <!-- Header -->
               <div class="flex items-center justify-between px-6 py-4 border-b border-white/5 bg-black/20">
                 <h3 class="text-xs font-black uppercase tracking-[0.2em] text-white">
@@ -105,7 +105,7 @@ watch( () => props.isOpen, ( newVal ) => {
               </div>
 
               <!-- Scrollable Content -->
-              <div class="p-6 overflow-y-auto custom-scrollbar flex-1">
+              <div class="p-6 overflow-y-auto overscroll-contain min-h-0 custom-scrollbar flex-1">
                 <slot :name="activeCategory"></slot>
               </div>
             </div>

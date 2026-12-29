@@ -132,7 +132,7 @@ const selectToolFromBar = ( toolId: string ) => {
     />
 
     <!-- App Content Wrapper -->
-    <main class="relative z-10 pt-20 md:pt-24 pb-28 md:pb-32 max-w-7xl mx-auto px-4 sm:px-6">
+    <main class="relative z-10 pt-18 pb-20 md:pt-24 md:pb-32 max-w-7xl mx-auto px-2 sm:px-6">
 
       <!-- DASHBOARD VIEW -->
       <div

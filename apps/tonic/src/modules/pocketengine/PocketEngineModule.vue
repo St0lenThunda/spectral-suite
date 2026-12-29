@@ -202,25 +202,28 @@ const emit = defineEmits( ['back'] )
   <div class="min-h-0 flex-1 flex flex-col bg-slate-950 text-slate-200 overflow-y-auto lg:overflow-hidden relative">
     
     <!-- STANDARD HEADER: Unifies look across all layouts (Always visible) -->
-    <header class="p-3 sm:p-6 shrink-0 flex justify-between items-end border-b border-white/5 relative z-20">
-      <div>
+    <header class="px-3 py-2 sm:p-6 shrink-0 flex justify-between items-center sm:items-end border-b border-white/5 relative z-20 gap-2">
+      <div class="min-w-0">
         <button
           @click="emit( 'back' )"
-          class="min-h-11 sm:min-h-0 text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 hover:text-white transition-colors mb-1 sm:mb-4 flex items-center gap-2"
+          class="min-h-11 sm:min-h-0 text-[10px] font-black uppercase tracking-[0.2em] sm:tracking-[0.3em] text-slate-500 hover:text-white transition-colors sm:mb-4 flex items-center gap-1.5"
         >
           <span>←</span> Back to Tonic
         </button>
-        <h2 class="text-2xl sm:text-3xl font-black text-white italic uppercase tracking-tighter">
-          Pocket <span class="text-orange-500">Engine</span>
-        </h2>
-        <div class="flex items-center gap-3 mt-1">
+        <div class="flex items-center gap-2">
+          <h2 class="text-xl sm:text-3xl font-black text-white italic uppercase tracking-tighter truncate">
+            Pocket <span class="text-orange-500">Engine</span>
+          </h2>
+          <div v-if="isInitialized" class="w-2 h-2 rounded-full shrink-0 sm:hidden" :class="isPlaying ? 'bg-orange-500 animate-pulse' : 'bg-slate-800'"></div>
+        </div>
+        <div class="hidden sm:flex items-center gap-3 mt-1">
           <p class="text-slate-500 text-[10px] font-mono uppercase tracking-[0.2em]">
             Rhythm Accuracy Training
           </p>
           <div v-if="isInitialized" class="w-2 h-2 rounded-full" :class="isPlaying ? 'bg-orange-500 animate-pulse' : 'bg-slate-800'"></div>
         </div>
       </div>
-      <div class="flex items-center gap-4">
+      <div class="flex items-center gap-2 sm:gap-4 shrink-0">
         <SettingsToggle
           v-if="isInitialized"
           :is-open="isSettingsOpen"

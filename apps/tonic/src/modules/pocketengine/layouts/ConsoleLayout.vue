@@ -99,47 +99,49 @@ const closeAllTabs = () => {
     -->
 
     <!-- MOBILE TRANSPORT & QUICK CONTROLS (< lg): Keeps StudioHUD full-width and unobstructed -->
-    <div class="lg:hidden px-3 pt-2 pb-1 space-y-2 shrink-0">
-      <div class="glass-card p-3 rounded-2xl border border-white/10 flex flex-wrap items-center gap-3">
-        <PlayButton :is-playing="isPlaying" @click="togglePlay" size="sm" />
-        <div class="flex-1 min-w-[140px]">
-          <div class="flex items-center justify-between text-[10px] font-black uppercase tracking-widest mb-1">
-            <span class="text-slate-400">Tempo</span>
-            <span class="font-mono text-base text-orange-400">{{ tempo }} BPM</span>
+    <div class="lg:hidden px-2 pt-2 pb-1 space-y-2 shrink-0">
+      <div class="glass-card p-2.5 rounded-2xl border border-white/10 space-y-2">
+        <div class="flex items-center gap-3">
+          <PlayButton :is-playing="isPlaying" @click="togglePlay" size="sm" />
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between text-[10px] font-black uppercase tracking-widest mb-1">
+              <span class="text-slate-400">Tempo</span>
+              <span class="font-mono text-sm text-orange-400">{{ tempo }} BPM</span>
+            </div>
+            <input
+              type="range"
+              min="40"
+              max="300"
+              :value="tempo"
+              @input="updateTempo(parseInt(($event.target as HTMLInputElement).value))"
+              aria-label="Tempo BPM"
+              class="w-full h-2 accent-orange-500 touch-manipulation"
+            />
           </div>
-          <input
-            type="range"
-            min="40"
-            max="300"
-            :value="tempo"
-            @input="updateTempo(parseInt(($event.target as HTMLInputElement).value))"
-            aria-label="Tempo BPM"
-            class="w-full h-2 accent-orange-500 touch-manipulation"
-          />
         </div>
-        <div class="flex items-center gap-1.5 w-full sm:w-auto justify-between sm:justify-end">
+        <div class="grid grid-cols-4 gap-1.5">
           <button
             type="button"
             @click="toggleMobilePanel('div')"
-            class="min-h-11 min-w-11 px-3 rounded-xl text-[10px] font-black uppercase tracking-wider border transition-colors touch-manipulation"
+            class="min-h-11 rounded-xl text-[10px] font-black uppercase tracking-wider border transition-colors touch-manipulation"
             :class="activeMobilePanel === 'div' ? 'bg-orange-500/20 border-orange-400 text-orange-300' : 'bg-slate-900/80 border-white/10 text-slate-300'"
           >DIV</button>
           <button
             type="button"
             @click="toggleMobilePanel('ply')"
-            class="min-h-11 min-w-11 px-3 rounded-xl text-[10px] font-black uppercase tracking-wider border transition-colors touch-manipulation"
+            class="min-h-11 rounded-xl text-[10px] font-black uppercase tracking-wider border transition-colors touch-manipulation"
             :class="activeMobilePanel === 'ply' ? 'bg-indigo-500/20 border-indigo-400 text-indigo-300' : 'bg-slate-900/80 border-white/10 text-slate-300'"
           >PLY</button>
           <button
             type="button"
             @click="toggleMobilePanel('acc')"
-            class="min-h-11 min-w-11 px-3 rounded-xl text-[10px] font-black uppercase tracking-wider border transition-colors touch-manipulation"
+            class="min-h-11 rounded-xl text-[10px] font-black uppercase tracking-wider border transition-colors touch-manipulation"
             :class="activeMobilePanel === 'acc' ? 'bg-rose-500/20 border-rose-400 text-rose-300' : 'bg-slate-900/80 border-white/10 text-slate-300'"
           >ACC</button>
           <button
             type="button"
             @click="toggleMobilePanel('gap')"
-            class="min-h-11 min-w-11 px-3 rounded-xl text-[10px] font-black uppercase tracking-wider border transition-colors touch-manipulation"
+            class="min-h-11 rounded-xl text-[10px] font-black uppercase tracking-wider border transition-colors touch-manipulation"
             :class="activeMobilePanel === 'gap' ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'bg-slate-900/80 border-white/10 text-slate-300'"
           >GAP</button>
         </div>

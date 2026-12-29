@@ -81,27 +81,27 @@ function getHitPosition(index: number, total: number, offset: number) {
 </script>
 
 <template>
-  <div class="w-full flex flex-col gap-4 md:gap-8 items-center justify-center p-2 sm:p-4 relative z-0">
+  <div class="w-full flex flex-col gap-3 md:gap-8 items-center justify-center p-1 sm:p-4 relative z-0">
     
     <!-- UPPER: The Precision Pocket (The "Speedometer") -->
     <div 
-      class="w-full max-w-4xl glass-card p-5 sm:p-10 rounded-3xl border-b-8 border-emerald-500/20 shadow-2xl flex flex-col items-center gap-4 md:gap-6" 
+      class="w-full max-w-4xl glass-card p-3.5 sm:p-10 rounded-2xl sm:rounded-3xl border-b-4 sm:border-b-8 border-emerald-500/20 shadow-2xl flex flex-col items-center gap-2.5 md:gap-6" 
       :class="{ 'ring-8 ring-white/5': isFlashing }"
     >
-      <div class="w-full space-y-4">
+      <div class="w-full space-y-2.5 sm:space-y-4">
         <div class="flex flex-wrap justify-between items-baseline gap-2 px-1 sm:px-4">
-          <span class="text-[12px] font-black text-emerald-500 uppercase tracking-widest">Precision Pocket</span>
-          <span class="text-3xl sm:text-5xl font-black font-mono text-white" :class="{ 'text-emerald-400': Math.abs(timingOffset) < 15 }">
+          <span class="text-[11px] sm:text-[12px] font-black text-emerald-500 uppercase tracking-widest">Precision Pocket</span>
+          <span class="text-2xl sm:text-5xl font-black font-mono text-white" :class="{ 'text-emerald-400': Math.abs(timingOffset) < 15 }">
             {{ formattedTimingOffset }}
-            <span class="text-sm text-slate-500 ml-1">ms</span>
+            <span class="text-xs sm:text-sm text-slate-500 ml-1">ms</span>
           </span>
         </div>
         
         <!-- The Visual Track: 0ms is the Center Line -->
-        <div class="relative w-full h-16 bg-slate-950/90 rounded-2xl overflow-hidden border border-white/10 shadow-inner">
+        <div class="relative w-full h-12 sm:h-16 bg-slate-950/90 rounded-2xl overflow-hidden border border-white/10 shadow-inner">
           <!-- The Center Target Zone -->
           <div class="absolute left-1/2 top-0 bottom-0 w-px bg-white/10 z-10"></div>
-          <div class="absolute left-1/2 top-0 bottom-0 w-32 -translate-x-1/2 bg-emerald-500/10 border-x border-emerald-500/20 backdrop-blur-sm"></div>
+          <div class="absolute left-1/2 top-0 bottom-0 w-24 sm:w-32 -translate-x-1/2 bg-emerald-500/10 border-x border-emerald-500/20 backdrop-blur-sm"></div>
           
           <!-- The Dynamic Hit Indicator -->
           <div 
@@ -111,25 +111,32 @@ function getHitPosition(index: number, total: number, offset: number) {
           ></div>
         </div>
         
-        <div class="text-center font-black text-slate-500 uppercase tracking-widest text-xs">
+        <div class="text-center font-black text-slate-500 uppercase tracking-widest text-[11px] sm:text-xs">
           {{ tendency }}
         </div>
       </div>
     </div>
 
     <!-- LOWER: The Groove Density & Session Stats -->
-    <div class="w-full max-w-5xl glass-card p-5 sm:p-8 rounded-3xl border-t border-white/5 relative group">
-      <div class="flex flex-col md:flex-row items-center justify-between gap-6 md:gap-12 relative z-10">
+    <div class="w-full max-w-5xl glass-card p-3.5 sm:p-8 rounded-2xl sm:rounded-3xl border-t border-white/5 relative group">
+      <div class="grid grid-cols-2 md:flex md:flex-row items-center justify-between gap-3 md:gap-12 relative z-10">
         
         <!-- Left Column: Total Hits -->
-        <div class="w-full md:w-48 text-center md:text-left space-y-1">
+        <div class="text-center md:text-left md:w-48 space-y-0.5 sm:space-y-1">
           <div class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Hits Logged</div>
-          <div class="text-4xl sm:text-6xl font-black font-mono text-white tracking-widest">{{ stats.total }}</div>
-          <div class="text-[8px] font-bold text-slate-600 uppercase">Total Verified Pulse Hits</div>
+          <div class="text-3xl sm:text-6xl font-black font-mono text-white tracking-widest">{{ stats.total }}</div>
+          <div class="text-[8px] font-bold text-slate-600 uppercase">Total Pulse Hits</div>
+        </div>
+
+        <!-- Right Column (2nd cell on mobile, 3rd on desktop): Precision Percentage -->
+        <div class="text-center md:text-right md:w-48 md:order-3 space-y-0.5 sm:space-y-1">
+          <div class="text-[10px] font-black text-emerald-500 uppercase tracking-widest">Avg Precision</div>
+          <div class="text-3xl sm:text-6xl font-black font-mono text-emerald-400 tracking-tighter">{{ precisionScore }}%</div>
+          <div class="text-[8px] font-bold text-slate-600 uppercase">Avg {{ Math.round(avgOffset) }}ms Off</div>
         </div>
 
         <!-- Center Column: The Groove Map (Radial Hit History) -->
-        <div class="w-full md:flex-1 max-w-sm h-56 sm:h-72 relative flex items-center justify-center">
+        <div class="col-span-2 md:col-span-1 md:order-2 w-full md:flex-1 max-w-sm mx-auto h-40 sm:h-64 md:h-72 relative flex items-center justify-center">
           <svg viewBox="0 0 200 200" class="w-full h-full filter drop-shadow-lg">
             <!-- Background Rings -->
             <circle cx="100" cy="100" r="95" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="0.5" />
@@ -146,13 +153,6 @@ function getHitPosition(index: number, total: number, offset: number) {
           <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
             <div class="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-4">Density</div>
           </div>
-        </div>
-
-        <!-- Right Column: Precision Percentage -->
-        <div class="w-full md:w-48 text-center md:text-right space-y-1">
-          <div class="text-[10px] font-black text-emerald-500 uppercase tracking-widest">Avg Precision</div>
-          <div class="text-4xl sm:text-6xl font-black font-mono text-emerald-400 tracking-tighter">{{ precisionScore }}%</div>
-          <div class="text-[8px] font-bold text-slate-600 uppercase">Avg {{ Math.round(avgOffset) }}ms Off Center</div>
         </div>
       </div>
 

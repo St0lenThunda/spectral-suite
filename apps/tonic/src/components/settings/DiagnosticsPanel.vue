@@ -79,7 +79,7 @@ const testSpeaker = async () => {
 
     <!-- Overall Health Banner -->
     <div
-      class="p-6 rounded-2xl border flex items-center gap-4"
+      class="p-4 sm:p-6 rounded-2xl border flex items-center gap-4"
       :class="{
         'bg-emerald-500/10 border-emerald-500/30': overallHealth === 'good',
         'bg-amber-500/10 border-amber-500/30': overallHealth === 'warning',
@@ -87,7 +87,7 @@ const testSpeaker = async () => {
       }"
     >
       <div
-        class="w-4 h-4 rounded-full animate-pulse"
+        class="w-4 h-4 shrink-0 rounded-full animate-pulse"
         :class="healthColor[overallHealth]"
       ></div>
       <div>
@@ -126,7 +126,7 @@ const testSpeaker = async () => {
     </div>
 
     <!-- Status Checks -->
-    <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
       <!-- Mic Permission -->
       <div class="p-4 rounded-xl bg-white/5 border border-white/5">
         <div class="flex items-center gap-2 mb-1">
@@ -245,7 +245,7 @@ const testSpeaker = async () => {
         <button
           v-if="issue.quickFix"
           @click="applyQuickFix(issue.quickFix)"
-          class="shrink-0 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all"
+          class="shrink-0 min-h-11 sm:min-h-0 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all"
           :class="{
             'bg-rose-500 hover:bg-rose-400 text-white': issue.severity === 'error',
             'bg-amber-500 hover:bg-amber-400 text-black': issue.severity === 'warning',

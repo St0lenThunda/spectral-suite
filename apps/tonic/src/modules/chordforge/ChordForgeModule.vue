@@ -69,30 +69,30 @@ const {
 </script>
 
 <template>
-  <div class="min-h-screen bg-spectral-950 text-white">
+  <div class="min-h-dvh bg-spectral-950 text-white">
     <header
       class="sticky top-0 z-20 bg-spectral-950/80 backdrop-blur-xl border-b border-white/5 transition-transform duration-500 ease-out will-change-transform"
       :class="showNavs ? 'translate-y-0' : '-translate-y-full'"
     >
-      <div class="container mx-auto px-6 py-4 flex justify-between items-center">
-        <div class="flex items-center gap-4">
+      <div class="container mx-auto px-4 sm:px-6 py-3 sm:py-4 flex flex-wrap justify-between items-center gap-3">
+        <div class="flex items-center gap-3 sm:gap-4 min-w-0">
           <button
             @click="emit( 'back' )"
-            class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all"
+            class="w-11 h-11 sm:w-10 sm:h-10 shrink-0 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all"
           >
             ←
           </button>
-          <div>
-            <h1 class="text-2xl font-black text-white italic tracking-tighter flex items-center gap-2">
+          <div class="min-w-0">
+            <h1 class="text-xl sm:text-2xl font-black text-white italic tracking-tighter flex items-center gap-2">
               <span class="text-amber-500">⚒️</span> Chord <span class="text-amber-500 underline decoration-orange-500/50">Forge</span>
             </h1>
-            <p class="text-[10px] text-slate-500 font-medium uppercase tracking-widest">
+            <p class="text-[10px] text-slate-500 font-medium uppercase tracking-widest truncate">
               {{ INSTRUMENT_LABELS[selectedInstrument] }} • {{ TUNING_LABELS[selectedTuning] || selectedTuning }}
             </p>
           </div>
         </div>
 
-        <div class="flex items-center gap-4">
+        <div class="flex items-center gap-3 sm:gap-4 shrink-0">
           <SettingsToggle :isOpen="isSettingsOpen" @click="isSettingsOpen = !isSettingsOpen" />
           <IntelligenceButton
             toolId="chordforge"
@@ -143,8 +143,8 @@ const {
       </template>
     </LocalSettingsDrawer>
 
-    <main class="container mx-auto px-6 py-8">
-      <div class="grid lg:grid-cols-12 gap-8 items-start">
+    <main class="container mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <div class="grid lg:grid-cols-12 gap-6 sm:gap-8 items-start">
         <ForgeConfigPanel
           v-if="showConfig"
           v-model:selected-instrument="selectedInstrument"
@@ -153,7 +153,7 @@ const {
         />
 
         <div
-          class="space-y-6 transition-all duration-300"
+          class="space-y-6 min-w-0 transition-all duration-300"
           :class="showConfig ? 'lg:col-span-9' : 'lg:col-span-12'"
         >
           <ForgeChordInfo
@@ -163,13 +163,13 @@ const {
             :selected-notes-count="selectedNotes.length"
           />
 
-          <div class="glass-container p-6">
+          <div class="glass-container p-4 sm:p-6">
             <div class="mb-6 text-center">
               <div v-if="detectedChord" class="animate-in fade-in">
                 <span class="text-[10px] font-black text-amber-400 uppercase tracking-[0.3em] block mb-1">
                   Detected Chord
                 </span>
-                <h2 class="text-5xl font-black text-white italic tracking-tighter">
+                <h2 class="text-4xl sm:text-5xl font-black text-white italic tracking-tighter">
                   {{ detectedChord }}
                 </h2>
                 <p class="text-sm text-slate-500 mt-2">
@@ -192,25 +192,25 @@ const {
               @nut-click="handleNutClick"
             />
 
-            <div class="flex justify-center gap-4 mt-6">
+            <div class="flex flex-wrap justify-center gap-3 md:gap-4 mt-6">
               <button
                 @click="playChord"
                 :disabled="selectedNotes.length === 0"
-                class="px-8 py-3 rounded-full bg-amber-600 text-white font-black uppercase tracking-widest text-sm hover:bg-amber-500 disabled:opacity-30 disabled:cursor-not-allowed transition-all transform active:scale-95"
+                class="min-h-11 px-8 py-3 rounded-full bg-amber-600 text-white font-black uppercase tracking-widest text-sm hover:bg-amber-500 disabled:opacity-30 disabled:cursor-not-allowed transition-all transform active:scale-95"
               >
                 🎸 Strum
               </button>
               <button
                 @click="clearAll"
-                class="px-6 py-3 rounded-full bg-white/5 border border-white/10 text-slate-400 font-black uppercase tracking-widest text-sm hover:bg-white/10 hover:text-white transition-all"
+                class="min-h-11 px-6 py-3 rounded-full bg-white/5 border border-white/10 text-slate-400 font-black uppercase tracking-widest text-sm hover:bg-white/10 hover:text-white transition-all"
               >
                 Clear
               </button>
 
-              <div class="flex items-center gap-2 bg-white/5 p-1 rounded-full border border-white/10 ml-4">
+              <div class="flex items-center gap-2 bg-white/5 p-1 rounded-full border border-white/10 sm:ml-4">
                 <button
                   @click="shiftFrets( -1 )"
-                  class="w-10 h-10 rounded-full flex items-center justify-center text-slate-400 hover:bg-white/10 hover:text-white transition-all font-black"
+                  class="w-11 h-11 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-slate-400 hover:bg-white/10 hover:text-white transition-all font-black"
                   title="Shift Frets Down"
                 >
                   -1
@@ -218,7 +218,7 @@ const {
                 <span class="text-[9px] font-black text-slate-500 uppercase tracking-widest px-2">Shift</span>
                 <button
                   @click="shiftFrets( 1 )"
-                  class="w-10 h-10 rounded-full flex items-center justify-center text-slate-400 hover:bg-white/10 hover:text-white transition-all font-black"
+                  class="w-11 h-11 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-slate-400 hover:bg-white/10 hover:text-white transition-all font-black"
                   title="Shift Frets Up"
                 >
                   +1

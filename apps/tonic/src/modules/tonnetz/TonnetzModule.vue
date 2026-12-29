@@ -102,11 +102,11 @@ const drawerCategories = computed( () => [
 </script>
 
 <template>
-  <div class="space-y-8 max-w-6xl mx-auto px-6">
+  <div class="space-y-8 max-w-6xl mx-auto px-3 sm:px-6">
 
     <!-- Module Header -->
-    <header class="flex justify-between items-end animate-in fade-in slide-in-from-bottom-4 duration-700">
-      <div>
+    <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <div class="min-w-0">
         <button
           @click="emit( 'back' )"
           class="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 hover:text-white transition-colors mb-4 flex items-center gap-2"
@@ -121,7 +121,7 @@ const drawerCategories = computed( () => [
           Neo-Riemannian Tone Network &amp; Harmonic Lattice
         </p>
       </div>
-      <div class="flex items-center gap-3">
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
         <!-- Orbit Side-by-Side Toggle -->
         <button
           type="button"
@@ -202,7 +202,7 @@ const drawerCategories = computed( () => [
       <!-- Top Row: 50% / 50% -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
         <!-- Left 50%: Interactive Orbit Circle Only -->
-        <div>
+        <div class="min-w-0">
           <OrbitTonnetzBridge
             mode="wheel"
             :selected-triad="selectedTriad"
@@ -215,7 +215,7 @@ const drawerCategories = computed( () => [
         </div>
 
         <!-- Right 50%: Interactive Tonnetz Ladder Only -->
-        <div>
+        <div class="min-w-0">
           <div
             class="glass-container p-6 w-full h-full flex flex-col justify-center animate-in fade-in zoom-in-95 duration-700"
             style="animation-delay: 0.1s"
@@ -256,7 +256,7 @@ const drawerCategories = computed( () => [
       <!-- Tonnetz Lattice (Main Visualization when Orbit Bridge is closed) -->
       <div
         v-if=" !showOrbitBridge "
-        class="lg:col-span-8 flex justify-center"
+        class="lg:col-span-8 flex justify-center min-w-0"
       >
         <div
           class="glass-container p-6 w-full animate-in fade-in zoom-in-95 duration-700"

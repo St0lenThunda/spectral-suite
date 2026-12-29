@@ -68,7 +68,7 @@ const anyOpen = computed(() => {
 </script>
 
 <template>
-  <div class="w-[10%] relative z-50 flex flex-col pt-2 pb-2 items-end">
+  <div class="w-12 shrink-0 lg:w-[10%] relative z-50 flex flex-col pt-2 pb-2 items-end">
     <!-- The Sidebar Strip -->
     <div class="h-full flex flex-col">
       <button v-for="tabId in (['accents', 'stability', 'ladder', 'stealth'] as const)" :key="tabId"
@@ -96,20 +96,20 @@ const anyOpen = computed(() => {
     <Transition name="slide-right">
       <div 
         v-if="anyOpen" 
-        class="absolute right-full mr-4 top-0 bottom-0 flex flex-col justify-center gap-4 py-8 pointer-events-none z-50 items-end"
+        class="absolute right-full mr-2 sm:mr-4 top-0 bottom-0 flex flex-col justify-center gap-4 py-8 pointer-events-none z-50 items-end"
       >
         <!-- Tab 1: Accents -->
-        <div v-if="tabs?.accents" class="glass-card p-6 rounded-3xl w-72 pointer-events-auto border-t-4 border-rose-500/50">
+        <div v-if="tabs?.accents" class="glass-card p-4 sm:p-6 rounded-3xl w-72 max-w-[calc(100vw-6rem)] pointer-events-auto border-t-4 border-rose-500/50">
           <div class="flex justify-between items-center mb-4">
             <label class="text-[9px] font-black text-slate-500 uppercase tracking-widest">Accents</label>
             <div class="flex gap-1">
-              <button @click="applyPattern('downbeat')" class="text-[8px] font-black p-1.5 bg-slate-900 rounded-lg">STD</button>
-              <button @click="applyPattern('jazz')" class="text-[8px] font-black p-1.5 bg-slate-900 rounded-lg">JAZZ</button>
+              <button @click="applyPattern('downbeat')" class="min-h-11 sm:min-h-0 text-[8px] font-black px-2.5 py-1.5 bg-slate-900 rounded-lg">STD</button>
+              <button @click="applyPattern('jazz')" class="min-h-11 sm:min-h-0 text-[8px] font-black px-2.5 py-1.5 bg-slate-900 rounded-lg">JAZZ</button>
             </div>
           </div>
           <div class="grid grid-cols-4 gap-2 h-32 overflow-y-auto pr-1 small-scrollbar">
             <button v-for="(level, idx) in accentPattern" :key="idx" @click="cycleAccent(idx)"
-              class="h-10 rounded-lg flex flex-col items-center justify-center transition-all border"
+              class="min-h-11 sm:h-10 rounded-lg flex flex-col items-center justify-center transition-all border"
               :class="level === 3 ? 'bg-rose-500 border-rose-400' : level === 2 ? 'bg-slate-800' : 'bg-slate-950 opacity-40'"
             >
               <span 
@@ -121,7 +121,7 @@ const anyOpen = computed(() => {
         </div>
 
         <!-- Tab 2: Stability GAP -->
-        <div v-if="tabs?.stability" class="glass-card p-6 rounded-3xl w-64 pointer-events-auto border-t-4 border-emerald-500/50">
+        <div v-if="tabs?.stability" class="glass-card p-4 sm:p-6 rounded-3xl w-64 max-w-[calc(100vw-6rem)] pointer-events-auto border-t-4 border-emerald-500/50">
           <div class="flex justify-between items-center mb-4">
             <label class="text-[9px] font-black text-slate-500 uppercase tracking-widest">Stability GAP</label>
             <span class="text-[12px] font-black text-emerald-400">{{ gapIntensity }}%</span>
@@ -135,7 +135,7 @@ const anyOpen = computed(() => {
         </div>
 
         <!-- Tab 3: Ladder -->
-        <div v-if="tabs?.ladder" class="glass-card p-6 rounded-3xl w-64 pointer-events-auto border-t-4 border-indigo-500/50" :class="{ 'opacity-40': !isLadderEnabled }">
+        <div v-if="tabs?.ladder" class="glass-card p-4 sm:p-6 rounded-3xl w-64 max-w-[calc(100vw-6rem)] pointer-events-auto border-t-4 border-indigo-500/50" :class="{ 'opacity-40': !isLadderEnabled }">
           <div class="flex justify-between items-center mb-4">
             <label class="text-[9px] font-black text-slate-500 uppercase tracking-widest">Ladder</label>
             <button @click="updateLadder" class="w-10 h-5 rounded-full bg-slate-800 relative transition-all" :class="{ 'bg-indigo-500': isLadderEnabled }">
@@ -155,7 +155,7 @@ const anyOpen = computed(() => {
         </div>
 
         <!-- Tab 4: Stealth -->
-        <div v-if="tabs?.stealth" class="glass-card p-6 rounded-3xl w-64 pointer-events-auto border-t-4 border-cyan-500/50" :class="{ 'opacity-40': !isStealthEnabled }">
+        <div v-if="tabs?.stealth" class="glass-card p-4 sm:p-6 rounded-3xl w-64 max-w-[calc(100vw-6rem)] pointer-events-auto border-t-4 border-cyan-500/50" :class="{ 'opacity-40': !isStealthEnabled }">
           <div class="flex justify-between items-center mb-4">
             <label class="text-[9px] font-black text-slate-500 uppercase tracking-widest">Stealth</label>
             <button @click="updateStealth" class="w-10 h-5 rounded-full bg-slate-800 relative transition-all" :class="{ 'bg-cyan-500': isStealthEnabled }">

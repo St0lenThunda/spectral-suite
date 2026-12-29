@@ -199,7 +199,7 @@ const fretboardHighlights = computed( () => {
 <template>
   <div class="scale-sleuth-panel h-full flex flex-col p-4 space-y-6">
     <!-- Analysis Header -->
-    <div class="flex items-center justify-between">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
         <span class="text-[9px] font-black uppercase tracking-widest text-slate-500 block">
           {{ staticNotes ? 'FROZEN ANALYSIS' : 'Live Detection' }}
@@ -209,17 +209,17 @@ const fretboardHighlights = computed( () => {
           <button
             v-if=" !staticNotes "
             @click="clearNotes"
-            class="text-[9px] text-slate-500 hover:text-red-400 uppercase tracking-wider border border-white/5 px-2 py-1 rounded"
+            class="min-h-11 sm:min-h-0 text-[9px] text-slate-500 hover:text-red-400 uppercase tracking-wider border border-white/5 px-3 sm:px-2 py-1 rounded"
           >Reset</button>
         </div>
       </div>
 
       <!-- Detected Notes Strip + Key Label -->
-      <div class="flex flex-col items-end gap-1">
+      <div class="flex flex-col items-start sm:items-end gap-1 min-w-0 max-w-full">
         <!-- Prominent Key Label -->
         <div
           v-if=" effectiveScale "
-          class="text-right"
+          class="text-left sm:text-right"
         >
           <span class="text-[8px] font-black uppercase tracking-widest text-slate-600">Key</span>
           <span class="text-lg font-black text-indigo-400 italic tracking-tight ml-2">{{ effectiveScale }}</span>
@@ -245,9 +245,9 @@ const fretboardHighlights = computed( () => {
     <!-- Main Content Area: Split when Maximized -->
     <div class="flex-1 min-h-0 flex flex-col gap-6">
       <!-- TOP ROW: Analysis Header + Scale List (side by side) -->
-      <div class="flex gap-6 flex-1 min-h-0">
+      <div class="flex flex-col md:flex-row gap-4 md:gap-6 flex-1 min-h-0 overflow-y-auto md:overflow-hidden">
         <!-- Left: Scale List -->
-        <div class="flex-1 flex flex-col gap-2 overflow-hidden">
+        <div class="flex-1 flex flex-col gap-2 overflow-hidden min-h-[160px]">
           <div
             class="flex-1 overflow-y-auto bg-slate-900/30 rounded-2xl border border-white/5 p-2 space-y-2 custom-scrollbar"
           >
@@ -265,7 +265,7 @@ const fretboardHighlights = computed( () => {
               <div class="flex items-center gap-3">
                 <button
                   @click.stop="playScale( scale.notes )"
-                  class="w-8 h-8 rounded-full bg-white/5 hover:bg-emerald-500 hover:text-white flex items-center justify-center text-slate-500 transition-colors"
+                  class="w-11 h-11 sm:w-8 sm:h-8 shrink-0 rounded-full bg-white/5 hover:bg-emerald-500 hover:text-white flex items-center justify-center text-slate-500 transition-colors"
                 >
                   ▶
                 </button>
@@ -299,7 +299,7 @@ const fretboardHighlights = computed( () => {
       <!-- Right: Maximized Advanced Controls -->
       <div
         v-if=" isMaximized "
-        class="w-80 bg-slate-900/50 rounded-2xl border border-white/5 p-4 flex flex-col animate-fade-in"
+        class="w-full md:w-80 shrink-0 bg-slate-900/50 rounded-2xl border border-white/5 p-4 flex flex-col animate-fade-in"
       >
         <h3 class="text-xs font-black uppercase tracking-widest text-slate-500 mb-6">Advanced Analysis</h3>
 
@@ -344,14 +344,14 @@ const fretboardHighlights = computed( () => {
  
             </div>
             <div
-class="grid grid-cols-5 gap-2"
+class="grid grid-cols-3 sm:grid-cols-5 gap-2"
             >
               <button
                 v-for=" shape in ['C', 'A', 'G', 'E', 'D'] "
                 :key="shape"
                   @click="selectedCAGEDShape = shape as any; showCAGED = true"
  
-                class="aspect-square rounded-lg border flex items-center justify-center font-black transition-all text-xs"
+                class="min-h-11 sm:aspect-square rounded-lg border flex items-center justify-center font-black transition-all text-xs"
                 :class="selectedCAGEDShape === shape && showCAGED ? 'bg-indigo-500 border-indigo-400 text-white shadow-lg shadow-indigo-500/20' : 'bg-white/5 border-white/10 hover:bg-white/10 text-slate-400'"
               >
                 {{ shape }}
@@ -365,7 +365,7 @@ class="grid grid-cols-5 gap-2"
       <!-- BOTTOM ROW: Full-Width Fretboard -->
       <div
         v-if=" showFretboard "
-        class="shrink-0 bg-slate-800/50 rounded-2xl border border-white/5 p-3 overflow-hidden"
+        class="shrink-0 min-w-0 bg-slate-800/50 rounded-2xl border border-white/5 p-3 overflow-hidden"
       >
         <Fretboard
           :active-notes="effectiveDetectedNotes"

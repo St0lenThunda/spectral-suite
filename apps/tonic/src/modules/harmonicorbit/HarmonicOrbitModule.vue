@@ -248,11 +248,11 @@ onDeactivated( () => deactivate() );
 </script>
 
 <template>
-  <div class="space-y-8 max-w-5xl mx-auto px-6">
+  <div class="space-y-8 max-w-5xl mx-auto px-3 sm:px-6">
 
     <!-- Module Header -->
-    <header class="flex justify-between items-end">
-      <div>
+    <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div class="min-w-0">
         <button
           @click="emit( 'back' )"
           class="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 hover:text-white transition-colors mb-4 flex items-center gap-2"
@@ -266,7 +266,7 @@ onDeactivated( () => deactivate() );
           Diatonic Zoom
         </p>
       </div>
-      <div class="flex items-center gap-3">
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
         <IntelligenceButton
           toolId="harmonicorbit"
           label="Learn & How-To"
@@ -381,7 +381,7 @@ onDeactivated( () => deactivate() );
     </LocalSettingsDrawer>
 
     <!-- Main Lab View -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
       <OrbitWheel
         :active-keys="activeKeys"
         :selected-key-idx="selectedKeyIdx"

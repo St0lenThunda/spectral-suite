@@ -14,7 +14,7 @@ defineProps<{
     </h3>
     <div
       v-if="detectedChord"
-      class="grid grid-cols-2 md:grid-cols-4 gap-4"
+      class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4"
     >
       <div class="flex flex-col">
         <span class="text-slate-500 text-[10px] uppercase font-bold tracking-widest">Root</span>

@@ -199,18 +199,18 @@ const emit = defineEmits( ['back'] )
 </script>
 
 <template>
-  <div class="h-full flex flex-col bg-slate-950 text-slate-200 overflow-hidden relative">
+  <div class="min-h-0 flex-1 flex flex-col bg-slate-950 text-slate-200 overflow-y-auto lg:overflow-hidden relative">
     
     <!-- STANDARD HEADER: Unifies look across all layouts (Always visible) -->
-    <header class="p-6 shrink-0 flex justify-between items-end border-b border-white/5 relative z-OVERLAY">
+    <header class="p-3 sm:p-6 shrink-0 flex justify-between items-end border-b border-white/5 relative z-20">
       <div>
         <button
           @click="emit( 'back' )"
-          class="text-[10px] font-black uppercase tracking-[0.3em] text-slate-600 hover:text-white transition-colors mb-4 flex items-center gap-2"
+          class="min-h-11 sm:min-h-0 text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 hover:text-white transition-colors mb-1 sm:mb-4 flex items-center gap-2"
         >
           <span>←</span> Back to Tonic
         </button>
-        <h2 class="text-3xl font-black text-white italic uppercase tracking-tighter">
+        <h2 class="text-2xl sm:text-3xl font-black text-white italic uppercase tracking-tighter">
           Pocket <span class="text-orange-500">Engine</span>
         </h2>
         <div class="flex items-center gap-3 mt-1">
@@ -307,8 +307,8 @@ const emit = defineEmits( ['back'] )
     </LocalSettingsDrawer>
 
     <!-- INITIALIZE SCREEN: The "Awaiting Sync" view -->
-    <div v-if=" !isInitialized " class="flex-1 flex flex-col items-center justify-center p-6 text-center">
-       <div class="glass-container p-12 rounded-[3rem] max-w-sm relative overflow-hidden">
+    <div v-if=" !isInitialized " class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 text-center">
+       <div class="glass-container p-6 sm:p-12 rounded-[2rem] sm:rounded-[3rem] w-full max-w-sm relative overflow-hidden">
           <div class="relative z-10">
             <div v-if="!error">
               <div class="w-20 h-20 rounded-2xl bg-orange-500/20 border border-orange-500/30 flex items-center justify-center mx-auto mb-8 animate-[pulse_2s_infinite]">
@@ -328,7 +328,7 @@ const emit = defineEmits( ['back'] )
     </div>
 
     <!-- MAIN CONSOLE: Renders the active layout -->
-    <main v-else class="flex-1 overflow-hidden relative">
+    <main v-else class="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden relative">
       <component 
         :is="activeLayout"
         v-bind="{
@@ -372,11 +372,11 @@ const emit = defineEmits( ['back'] )
 }
 
 .glass-card {
-  backdrop-filter: blur(48px);
-  -webkit-backdrop-filter: blur(48px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.05);
   background: rgba(255, 255, 255, 0.02);
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .btn-primary {

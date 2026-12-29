@@ -75,7 +75,7 @@ const anyOpen = computed(() => {
 </script>
 
 <template>
-  <div class="w-[10%] relative z-50 flex flex-col pt-2 pb-2">
+  <div class="w-12 shrink-0 lg:w-[10%] relative z-50 flex flex-col pt-2 pb-2">
     <!-- The Sidebar Strip: Always Visible -->
     <div class="h-full flex flex-col">
       <!-- Logic: Loop over categories to create the 10% buttons -->
@@ -106,11 +106,11 @@ const anyOpen = computed(() => {
     <Transition name="slide-left">
       <div 
         v-if="anyOpen" 
-        class="absolute left-full ml-4 top-0 bottom-0 flex flex-col justify-center gap-4 py-8 pointer-events-none z-50"
+        class="absolute left-full ml-2 sm:ml-4 top-0 bottom-0 flex flex-col justify-center gap-4 py-8 pointer-events-none z-50"
       >
         <div 
           v-if="tabs?.transport" 
-          class="glass-card p-8 rounded-3xl w-80 pointer-events-auto border-t-8 border-orange-500/50 shadow-2xl relative overflow-hidden group"
+          class="glass-card p-5 sm:p-8 rounded-3xl w-80 max-w-[calc(100vw-6rem)] pointer-events-auto border-t-8 border-orange-500/50 shadow-2xl relative overflow-hidden group"
         >
           <div class="absolute inset-0 bg-linear-to-b from-orange-500/10 to-transparent opacity-50 pointer-events-none"></div>
           <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest block text-center mb-4">Master Sync</label>
@@ -126,12 +126,12 @@ const anyOpen = computed(() => {
           </div>
         </div>
 
-        <div v-if="tabs?.subdivision" class="glass-card p-6 rounded-3xl w-64 pointer-events-auto border-t-4 border-slate-500/30">
+        <div v-if="tabs?.subdivision" class="glass-card p-4 sm:p-6 rounded-3xl w-64 max-w-[calc(100vw-6rem)] pointer-events-auto border-t-4 border-slate-500/30">
           <label class="text-[9px] font-black text-slate-500 uppercase tracking-widest text-center block mb-4">Subdivision</label>
           <div class="grid grid-cols-2 gap-2">
             <button v-for="(label, s) in { 1: '1/4', 2: '1/8', 3: '1/12', 4: '1/16' }" :key="s"
               @click="updateSubdivision(Math.floor(Number(s)))"
-              class="h-10 rounded-xl font-black text-[10px] transition-all border"
+              class="min-h-11 sm:h-10 rounded-xl font-black text-[10px] transition-all border"
               :class="subdivision === Math.floor(Number(s)) ? 'bg-orange-600 border-orange-400 text-white shadow-lg' : 'bg-slate-950/50 border-white/5 text-slate-600'"
             >
               {{ label }}
@@ -139,11 +139,11 @@ const anyOpen = computed(() => {
           </div>
         </div>
 
-        <div v-if="tabs?.rhythm" class="glass-card p-6 rounded-3xl w-64 pointer-events-auto border-t-4 border-indigo-500/50">
+        <div v-if="tabs?.rhythm" class="glass-card p-4 sm:p-6 rounded-3xl w-64 max-w-[calc(100vw-6rem)] pointer-events-auto border-t-4 border-indigo-500/50">
           <label class="text-[9px] font-black text-slate-500 uppercase tracking-widest text-center block mb-4">Polyrhythm</label>
           <div class="grid grid-cols-4 gap-2">
             <button v-for="val in [0, 3, 5, 7]" :key="val" @click="updatePolyrhythm(val)"
-              class="h-10 rounded-xl font-black text-[10px] transition-all border"
+              class="min-h-11 sm:h-10 rounded-xl font-black text-[10px] transition-all border"
               :class="polySubdivision === val ? 'bg-indigo-600 border-indigo-400 text-white' : 'bg-slate-950/50 border-white/5 text-slate-600'"
             >
               {{ val === 0 ? 'OFF' : val }}

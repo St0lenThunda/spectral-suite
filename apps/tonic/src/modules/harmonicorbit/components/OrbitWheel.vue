@@ -78,10 +78,10 @@ const polarY = ( idx: number, r: number, degOffset: number ) =>
 </script>
 
 <template>
-  <div class="lg:col-span-7 flex justify-center py-6 sticky top-24">
+  <div class="lg:col-span-7 flex justify-center py-6 relative lg:sticky lg:top-24">
     <svg
       viewBox="0 0 750 750"
-      class="w-full max-w-[650px] transform transition-transform duration-500"
+      class="w-full max-w-[650px] transform transition-transform duration-500 touch-manipulation"
     >
       <!-- Key Segments: idx * 30 - 90 puts 'C' (idx 0) at top center -->
       <g

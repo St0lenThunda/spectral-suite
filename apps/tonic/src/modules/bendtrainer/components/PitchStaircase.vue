@@ -185,7 +185,7 @@ onDeactivated( stopAnimation );
 
     <svg
       :viewBox="`0 0 ${STAIRCASE_WIDTH} ${staircaseHeight}`"
-      class="w-full max-w-sm mx-auto"
+      class="w-full max-w-sm mx-auto touch-manipulation"
       preserveAspectRatio="xMidYMid meet"
     >
       <defs>

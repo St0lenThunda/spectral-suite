@@ -37,7 +37,7 @@ const containerClasses = computed( () => {
   }
   // Default Mobile/Desktop Mix
   return `
-        bottom-0 left-0 right-0 h-[75vh] w-full rounded-t-[2rem] border-t
+        bottom-0 left-0 right-0 h-[75dvh] w-full rounded-t-[2rem] border-t
         lg:top-0 lg:bottom-0 lg:h-full lg:w-[480px] lg:border-y-0 lg:border-x
         ${positionClasses.value}
     `;

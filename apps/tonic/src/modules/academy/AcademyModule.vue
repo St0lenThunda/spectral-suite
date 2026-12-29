@@ -74,7 +74,7 @@ function startLesson ( lesson: Lesson ) {
 </style>
 
 <template>
-  <div class="relative w-full h-[calc(100vh-16rem)] min-h-[600px] rounded-[3rem] overflow-hidden border border-white/5 shadow-2xl bg-spectral-950">
+  <div class="relative w-full h-[calc(100dvh-16rem)] min-h-[600px] rounded-[3rem] overflow-hidden border border-white/5 shadow-2xl bg-spectral-950">
 
     <!-- Absolute Layer for the Map (Takes up full space) -->
     <div class="absolute inset-0 z-0">

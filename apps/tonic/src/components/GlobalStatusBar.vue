@@ -92,10 +92,10 @@ const handleGainChange = ( event: Event ) => {
 <template>
   <!-- Persistent Global Status Bar -->
   <div
-    class="fixed bottom-0 left-0 right-0 h-16 bg-spectral-950 border-t border-white/5 backdrop-blur-xl flex items-center px-8 z-50 transition-transform duration-500 ease-out will-change-transform"
+    class="fixed bottom-0 left-0 right-0 min-h-16 md:h-16 bg-spectral-950 border-t border-white/5 backdrop-blur-xl flex items-center gap-1.5 sm:gap-4 md:gap-0 px-2 sm:px-6 md:px-8 pb-[env(safe-area-inset-bottom)] z-50 transition-transform duration-500 ease-out will-change-transform overflow-hidden"
     :class="showNavs ? 'translate-y-0' : 'translate-y-full'"
   >
-    <div class="flex items-center gap-8 overflow-x-auto no-scrollbar scroll-smooth w-full md:w-auto">
+    <div class="flex items-center gap-1.5 sm:gap-5 md:gap-8 overflow-x-auto no-scrollbar scroll-smooth shrink-0 max-w-[54%] sm:max-w-[60%] md:max-w-none md:w-auto">
       <div class="flex flex-col shrink-0 group relative">
         <div class="flex items-center justify-between mb-1.5">
           <span class="text-[8px] uppercase tracking-[0.3em] text-slate-400 font-black">Input Gain</span>
@@ -104,12 +104,20 @@ const handleGainChange = ( event: Event ) => {
           >{{ Math.round( inputGain * 100 ) }}%</span>
         </div>
 
-        <div class="relative w-32 h-1.5 bg-slate-900 rounded-full overflow-hidden border border-white/5">
-          <!-- Background Meter (Volume) -->
-          <div
-            class="absolute inset-y-0 left-0 bg-linear-to-r from-emerald-500/40 to-cyan-500/40 transition-all duration-75"
-            :style="{ width: volumeLevel + '%' }"
-          ></div>
+        <div class="relative w-16 sm:w-28 md:w-32 h-1.5 bg-slate-900 rounded-full border border-white/5">
+          <div class="absolute inset-0 rounded-full overflow-hidden pointer-events-none">
+            <!-- Background Meter (Volume) -->
+            <div
+              class="absolute inset-y-0 left-0 bg-linear-to-r from-emerald-500/40 to-cyan-500/40 transition-all duration-75"
+              :style="{ width: volumeLevel + '%' }"
+            ></div>
+
+            <!-- Visual Handle/Progress -->
+            <div
+              class="absolute inset-y-0 left-0 bg-indigo-500 shadow-[0_0_10px_rgba(99,102,241,0.5)] transition-all"
+              :style="{ width: ( inputGain / 2 ) * 100 + '%' }"
+            ></div>
+          </div>
 
           <!-- Interactive Slider Overlay -->
           <input
@@ -119,15 +127,9 @@ const handleGainChange = ( event: Event ) => {
             step="0.01"
             :value="inputGain"
             @input="handleGainChange"
-            class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+            class="absolute top-1/2 -translate-y-1/2 left-0 w-full h-11 md:top-0 md:translate-y-0 md:h-full opacity-0 cursor-pointer z-10"
             aria-label="Global Input Gain"
           />
-
-          <!-- Visual Handle/Progress -->
-          <div
-            class="absolute inset-y-0 left-0 bg-indigo-500 shadow-[0_0_10px_rgba(99,102,241,0.5)] pointer-events-none transition-all"
-            :style="{ width: ( inputGain / 2 ) * 100 + '%' }"
-          ></div>
         </div>
       </div>
 
@@ -144,30 +146,34 @@ const handleGainChange = ( event: Event ) => {
       <div
         v-for=" source in activeSources "
         :key="'bar-' + source.id"
-        class="flex items-center gap-2 px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 shrink-0"
+        class="flex items-center gap-0.5 sm:gap-2 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-rose-500/15 border border-rose-500/30 shrink-0 max-w-[110px] sm:max-w-none"
       >
-        <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span>
+        <span class="hidden sm:inline-block w-2 h-2 rounded-full bg-rose-400 animate-pulse shrink-0"></span>
         <button
           type="button"
           @click="emit( 'navigate', source.id )"
-          class="text-[10px] font-black uppercase tracking-wider text-rose-200 hover:text-white transition-colors"
+          class="min-h-11 min-w-11 md:min-h-0 md:min-w-0 -my-2 md:my-0 flex-1 overflow-hidden flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-rose-200 hover:text-white transition-colors"
           :title="`Audio source: ${source.name}`"
         >
-          {{ source.icon }} {{ source.name }}
-          <span v-if="source.detail" class="text-rose-300/80 font-mono">({{ source.detail }})</span>
+          <span class="sm:hidden w-2 h-2 rounded-full bg-rose-400 animate-pulse shrink-0"></span>
+          <span class="shrink-0">{{ source.icon }}</span>
+          <span class="truncate">{{ source.name }}</span>
+          <span v-if="source.detail" class="hidden sm:inline text-rose-300/80 font-mono">({{ source.detail }})</span>
         </button>
         <button
           type="button"
           @click="source.stop()"
-          class="text-[9px] text-rose-300 hover:text-white px-1"
+          class="min-h-11 min-w-11 md:min-h-0 md:min-w-0 -my-2 -mr-0.5 md:my-0 md:mr-0 flex items-center justify-center shrink-0 text-[9px] text-rose-300 hover:text-white"
           :title="`Stop ${source.name}`"
           :aria-label="`Stop ${source.name}`"
-        >■</button>
+        >
+          <span class="w-5 h-5 md:w-auto md:h-auto flex items-center justify-center md:px-1">■</span>
+        </button>
       </div>
     </div>
 
     <!-- Quick Switcher & Running Tool Indicator -->
-    <div class="ml-auto flex items-center gap-3">
+    <div class="ml-auto flex items-center gap-1 sm:gap-3 flex-1 md:flex-initial min-w-0 justify-end">
       <div
         v-if=" currentTool "
         class="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/5 border border-white/10"
@@ -180,28 +186,36 @@ const handleGainChange = ( event: Event ) => {
         <span class="text-[9px] font-black uppercase tracking-widest text-slate-200">{{ currentTool.name }}</span>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-0.5 sm:gap-1 md:gap-2 overflow-x-auto no-scrollbar max-w-full">
         <button
           v-for=" tool in activeTools "
           :key="tool.id"
           type="button"
-          class="h-2.5 rounded-full transition-all cursor-pointer flex items-center justify-center"
-          :class="currentModule === tool.id
-            ? (isToolProducingAudio(tool.id) ? 'bg-rose-400 w-7 shadow-[0_0_8px_rgba(251,113,133,0.7)]' : 'bg-indigo-400 w-7 shadow-[0_0_8px_rgba(129,140,248,0.6)]')
-            : (isToolProducingAudio(tool.id) ? 'bg-rose-400 w-2.5 animate-pulse shadow-[0_0_8px_rgba(251,113,133,0.7)]' : 'bg-white/15 hover:bg-white/35 w-2.5')"
+          class="min-w-11 min-h-11 md:min-w-0 md:min-h-0 flex items-center justify-center shrink-0 cursor-pointer group"
           @click="emit( 'select-tool', tool.id )"
           :title="isToolProducingAudio(tool.id) ? `${tool.name} (Playing Audio)` : (currentModule === tool.id ? `${tool.name} (Viewing)` : `Switch to ${tool.name}`)"
           :aria-label="tool.name"
-        ></button>
-        <div class="w-px h-3 bg-white/10 mx-1"></div>
+        >
+          <span
+            class="h-2.5 rounded-full transition-all block"
+            :class="currentModule === tool.id
+              ? (isToolProducingAudio(tool.id) ? 'bg-rose-400 w-7 shadow-[0_0_8px_rgba(251,113,133,0.7)]' : 'bg-indigo-400 w-7 shadow-[0_0_8px_rgba(129,140,248,0.6)]')
+              : (isToolProducingAudio(tool.id) ? 'bg-rose-400 w-2.5 animate-pulse shadow-[0_0_8px_rgba(251,113,133,0.7)]' : 'bg-white/15 group-hover:bg-white/35 w-2.5')"
+          ></span>
+        </button>
+        <div class="w-px h-3 bg-white/10 mx-1 shrink-0"></div>
         <button
           type="button"
-          class="h-2.5 rounded-full transition-all cursor-pointer"
-          :class="currentModule === 'dashboard' ? 'bg-white w-7' : 'bg-white/15 hover:bg-white/35 w-2.5'"
+          class="min-w-11 min-h-11 md:min-w-0 md:min-h-0 flex items-center justify-center shrink-0 cursor-pointer group"
           @click="emit( 'navigate', 'dashboard' )"
           title="Tonic Dashboard"
           aria-label="Tonic Dashboard"
-        ></button>
+        >
+          <span
+            class="h-2.5 rounded-full transition-all block"
+            :class="currentModule === 'dashboard' ? 'bg-white w-7' : 'bg-white/15 group-hover:bg-white/35 w-2.5'"
+          ></span>
+        </button>
       </div>
     </div>
   </div>

@@ -183,11 +183,11 @@ const emit = defineEmits<{
       v-else
       class="w-full flex flex-col items-center gap-6 md:gap-12 animate-fade-in"
     >
-      <header class="w-full flex justify-between items-end mb-4">
-        <div>
+      <header class="w-full flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-4">
+        <div class="min-w-0">
           <button
             @click="emit( 'back' )"
-            class="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 hover:text-white transition-colors mb-4 flex items-center gap-2"
+            class="min-h-11 sm:min-h-0 text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 hover:text-white transition-colors mb-2 sm:mb-4 flex items-center gap-2"
           >
             <span>←</span> Back to Tonic
           </button>
@@ -197,10 +197,10 @@ const emit = defineEmits<{
           <p class="text-slate-500 text-[10px] font-mono uppercase tracking-[0.2em] mt-1">Harmonic Context & Flow</p>
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
           <button
             @click="isSleuthOpen = true"
-            class="h-10 px-4 rounded-xl bg-slate-800/50 border border-white/5 text-slate-300 font-bold uppercase text-[10px] tracking-widest flex items-center gap-2 hover:bg-indigo-500/20 hover:text-white transition-all active:scale-95"
+            class="h-11 sm:h-10 px-4 rounded-xl bg-slate-800/50 border border-white/5 text-slate-300 font-bold uppercase text-[10px] tracking-widest flex items-center gap-2 hover:bg-indigo-500/20 hover:text-white transition-all active:scale-95"
             title="Open Scale Sleuth"
           >
             <span>🕵️</span>
@@ -209,14 +209,14 @@ const emit = defineEmits<{
 
           <button
             @click="handleForge"
-            class="h-10 px-4 rounded-xl bg-slate-800/50 border border-white/5 text-slate-300 font-bold uppercase text-[10px] tracking-widest flex items-center gap-2 hover:bg-amber-500/20 hover:text-amber-400 transition-all active:scale-95"
+            class="h-11 sm:h-10 px-4 rounded-xl bg-slate-800/50 border border-white/5 text-slate-300 font-bold uppercase text-[10px] tracking-widest flex items-center gap-2 hover:bg-amber-500/20 hover:text-amber-400 transition-all active:scale-95"
             title="Open Chord Forge"
           >
             <span>⚒️</span>
             <span class="hidden md:inline">Forge</span>
           </button>
 
-          <span class="w-px h-6 bg-white/10 mx-1"></span>
+          <span class="hidden sm:inline-block w-px h-6 bg-white/10 mx-1"></span>
 
           <SettingsToggle
             :is-open="isSettingsOpen"
@@ -242,9 +242,9 @@ const emit = defineEmits<{
       />
 
       <div
-        class="w-full max-w-400 grid grid-cols-1 md:grid-cols-[40%_60%] lg:grid-cols-[35%_65%] gap-8 items-start animate-fade-in relative"
+        class="w-full max-w-400 grid grid-cols-1 md:grid-cols-[40%_60%] lg:grid-cols-[35%_65%] gap-6 md:gap-8 items-start animate-fade-in relative"
       >
-        <div class="relative group">
+        <div class="relative group min-w-0">
           <LiveMonitor
             :top-chord="effectiveTopChord || null"
             :captured-notes="effectiveCapturedNotes"
@@ -268,15 +268,16 @@ const emit = defineEmits<{
           ></div>
         </div>
 
-        <HarmonicSuggestions :suggestions="suggestions" />
+        <HarmonicSuggestions class="min-w-0" :suggestions="suggestions" />
 
         <CaptureTray
-          class="flex lg:h-full min-h-[150px]"
+          class="flex lg:h-full min-h-[150px] min-w-0"
           :captured-notes="effectiveCapturedNotes"
           @clear-notes="clearNotes"
         />
 
         <CaptureLedger
+          class="min-w-0"
           :chord-history="chordHistory"
           :formatted-ledger="getFormattedLedger()"
           @clear-history="clearHistory"
@@ -286,7 +287,7 @@ const emit = defineEmits<{
 
       <div
         v-if="showFretboard"
-        class="w-full max-w-400 mx-auto pb-24 lg:pb-0 bg-slate-900/40 rounded-[3rem] p-8 border border-white/5 backdrop-blur-xl"
+        class="w-full max-w-400 mx-auto pb-24 lg:pb-0 bg-slate-900/40 rounded-3xl sm:rounded-[3rem] p-4 sm:p-8 border border-white/5 backdrop-blur-xl min-w-0 overflow-hidden"
       >
         <Fretboard
           :active-notes="effectiveCapturedNotes"

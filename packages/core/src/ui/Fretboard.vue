@@ -105,7 +105,7 @@ const handleNutAction = ( stringNum: number ) => {
   <div class="fretboard-container overflow-x-auto p-4 bg-slate-950 rounded-2xl border border-slate-800">
     <svg
       :viewBox="dynamicViewBox"
-      class="w-full min-w-[600px] mx-auto transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
+      class="w-full min-w-[600px] mx-auto transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] touch-manipulation"
       preserveAspectRatio="xMidYMid meet"
     >
       <!-- Wood Texture Background -->

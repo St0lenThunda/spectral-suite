@@ -50,10 +50,10 @@ const isZoomed = ref(false); // Zoom to active Fret Range bounds
     -->
     <div
       v-if="isOpen && toggledChords.length > 0"
-      class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[100] w-[600px] max-h-[95vh] bg-slate-900/90 backdrop-blur-3xl border border-white/10 rounded-3xl overflow-hidden shadow-2xl flex flex-col"
+      class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[100] w-[calc(100vw-2rem)] max-w-[600px] max-h-[95vh] bg-slate-900/90 backdrop-blur-3xl border border-white/10 rounded-3xl overflow-hidden shadow-2xl flex flex-col"
     >
       <!-- Header area: Shows the chord name and the mode toggle -->
-      <div class="px-6 py-4 flex-shrink-0 flex items-center justify-between bg-white/5 border-b border-white/5">
+      <div class="px-4 sm:px-6 py-3 sm:py-4 flex-shrink-0 flex flex-wrap items-center justify-between gap-2 sm:gap-3 bg-white/5 border-b border-white/5">
         <div>
           <h3 class="text-2xl font-black text-white italic tracking-tighter">{{ displayTitle }}</h3>
           <p class="text-[9px] uppercase font-black tracking-[0.3em] text-indigo-400 mt-1">
@@ -61,9 +61,9 @@ const isZoomed = ref(false); // Zoom to active Fret Range bounds
           </p>
         </div>
         
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
           <!-- Togglable Orbit Colors -->
-          <label class="flex items-center gap-2 cursor-pointer border px-3 py-1.5 rounded-xl border-white/10 hover:bg-white/5 transition-colors group">
+          <label class="flex items-center gap-2 cursor-pointer border px-3 py-1.5 min-h-11 rounded-xl border-white/10 hover:bg-white/5 transition-colors group">
             <input type="checkbox" v-model="useOrbitColors" class="sr-only peer" />
             <div class="flex -space-x-1">
               <div 
@@ -81,7 +81,7 @@ const isZoomed = ref(false); // Zoom to active Fret Range bounds
           <!-- Zoom Toggle -->
           <button 
             @click="isZoomed = !isZoomed"
-            class="px-3 py-1.5 rounded-xl border transition-all flex items-center gap-2 group"
+            class="px-3 py-1.5 min-h-11 rounded-xl border transition-all flex items-center gap-2 group"
             :class="isZoomed ? 'bg-sky-500/10 border-sky-500/30' : 'bg-white/5 border-white/10 hover:bg-white/10 text-slate-500 hover:text-white'"
             title="Pan & Scan Fretboard Camera"
           >
@@ -94,7 +94,7 @@ const isZoomed = ref(false); // Zoom to active Fret Range bounds
           <!-- Mode Toggle -->
           <button 
             @click="toggleMode"
-            class="px-3 py-1.5 rounded-xl border transition-all flex items-center gap-2"
+            class="px-3 py-1.5 min-h-11 rounded-xl border transition-all flex items-center gap-2"
             :class="isVoiceLed ? 'bg-amber-500/10 border-amber-500/30' : 'bg-indigo-500/10 border-indigo-500/30'"
           >
             <div class="w-2 h-2 rounded-full" :class="isVoiceLed ? 'bg-amber-400 animate-pulse' : 'bg-indigo-400'"></div>
@@ -105,18 +105,18 @@ const isZoomed = ref(false); // Zoom to active Fret Range bounds
           
           <button
             @click="emit('close')"
-            class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:bg-white/10 hover:text-white transition-all border border-white/5"
+            class="w-11 h-11 min-w-11 min-h-11 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:bg-white/10 hover:text-white transition-all border border-white/5"
           >✕</button>
         </div>
       </div>
 
       <!-- Quick Toggles -->
-      <div v-if="familyChords && familyChords.length > 0" class="flex-shrink-0 px-6 py-3 bg-black/60 border-b border-white/5 flex items-center justify-center gap-2 overflow-x-auto">
+      <div v-if="familyChords && familyChords.length > 0" class="flex-shrink-0 px-4 sm:px-6 py-2 bg-black/60 border-b border-white/5 flex items-center justify-start sm:justify-center gap-2 overflow-x-auto">
         <button 
           v-for="chord in familyChords" 
           :key="chord.name"
           @click="toggleChord(chord.name, chord.hexColor)"
-          class="px-3 py-1.5 rounded-xl border flex items-center gap-2 transition-all"
+          class="px-3 py-1.5 min-h-11 shrink-0 rounded-xl border flex items-center gap-2 transition-all"
           :class="isChordToggled(chord.name) ? 'bg-white/10 border-white/20' : 'bg-transparent border-transparent opacity-50 hover:opacity-100'"
         >
           <div class="w-2 h-2 rounded-full border border-black/50" :style="{ backgroundColor: chord.hexColor }"></div>
@@ -155,8 +155,8 @@ const isZoomed = ref(false); // Zoom to active Fret Range bounds
               Clicking other chords will automatically find voicings physically closest to your current hand position.
             </p>
           </div>
-          <div v-else key="caged" class="w-full flex items-center justify-between">
-            <p class="text-[11px] text-slate-400 leading-relaxed text-left max-w-[250px]">
+          <div v-else key="caged" class="w-full flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p class="text-[11px] text-slate-400 leading-relaxed text-center sm:text-left max-w-[250px]">
               Explore familiar 4-fret block shapes by switching zones.
             </p>
             <div class="flex gap-2">
@@ -164,7 +164,7 @@ const isZoomed = ref(false); // Zoom to active Fret Range bounds
                 v-for="zone in 5" 
                 :key="zone"
                 @click="activeCagedZone = zone"
-                class="w-8 h-8 rounded-lg text-[10px] font-black transition-all border outline-none"
+                class="w-11 h-11 min-w-11 min-h-11 rounded-lg text-[10px] font-black transition-all border outline-none flex items-center justify-center"
                 :class="activeCagedZone === zone 
                   ? 'bg-indigo-500/20 text-indigo-400 border-indigo-500/50 scale-110 shadow-[0_0_15px_rgba(99,102,241,0.3)]' 
                   : 'bg-white/5 text-slate-500 border-white/10 hover:bg-white/10 hover:text-white'"

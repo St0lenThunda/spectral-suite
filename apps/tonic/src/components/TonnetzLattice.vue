@@ -84,8 +84,8 @@ const handleTriadClick = ( notes: string[], type: 'major' | 'minor' ) => {
   <svg
     :viewBox="`0 0 ${width} ${height}`"
     :width="width"
-    class="tonnetz-lattice select-none"
-    :class="{ 'is-flipping': isFlipping }"
+    class="tonnetz-lattice select-none w-full h-auto max-w-full"
+    :class="{ 'is-flipping': isFlipping, 'touch-none': interactive, 'touch-manipulation': !interactive }"
     preserveAspectRatio="xMidYMid meet"
   >
     <!-- SVG Filters for glow effects -->

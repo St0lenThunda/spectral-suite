@@ -117,7 +117,7 @@ const playProgression = ( recipe: typeof PROGRESSION_RECIPES[number] ) => {
         class="space-y-8 animate-in slide-in-from-right-4 duration-500"
       >
         <!-- Anatomy Header -->
-        <div class="flex justify-between items-start">
+        <div class="flex flex-col sm:flex-row justify-between items-start gap-6">
           <div>
             <p class="text-[13px] font-black text-indigo-400 uppercase tracking-[0.4em] mb-4">Key Family</p>
             <div class="flex items-center gap-3 mb-2">
@@ -234,7 +234,7 @@ const playProgression = ( recipe: typeof PROGRESSION_RECIPES[number] ) => {
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div
             v-for=" chord in familyChords "
             :key="chord.degree"

@@ -9,9 +9,50 @@ export class AudioEngine {
   private source: MediaStreamAudioSourceNode | null = null;
   private analyser: AnalyserNode | null = null;
   private gainNode: GainNode | null = null;
+  private visibilityListenerAttached: boolean = false;
+  private pointerdownListenerAttached: boolean = false;
   public initialized: boolean = false;
   public outputOnly: boolean = false;
   public isLoopbackActive: boolean = false;
+
+  private readonly handleVisibilityChange = (): void => {
+    if ( typeof document === 'undefined' ) return;
+    if ( document.visibilityState === 'visible' ) {
+      void this.resume().catch( err => console.warn( 'AudioContext auto-resume on visibilitychange failed:', err ) );
+    }
+  };
+
+  private readonly handleFirstPointerDown = (): void => {
+    if ( typeof document !== 'undefined' ) {
+      document.removeEventListener( 'pointerdown', this.handleFirstPointerDown );
+    }
+    this.pointerdownListenerAttached = false;
+    void this.resume().catch( err => console.warn( 'AudioContext auto-resume on pointerdown failed:', err ) );
+  };
+
+  private registerAutoResumeListeners (): void {
+    if ( typeof document === 'undefined' ) return;
+    if ( !this.visibilityListenerAttached ) {
+      document.addEventListener( 'visibilitychange', this.handleVisibilityChange );
+      this.visibilityListenerAttached = true;
+    }
+    if ( !this.pointerdownListenerAttached ) {
+      document.addEventListener( 'pointerdown', this.handleFirstPointerDown, { passive: true } );
+      this.pointerdownListenerAttached = true;
+    }
+  }
+
+  private removeAutoResumeListeners (): void {
+    if ( typeof document === 'undefined' ) return;
+    if ( this.visibilityListenerAttached ) {
+      document.removeEventListener( 'visibilitychange', this.handleVisibilityChange );
+      this.visibilityListenerAttached = false;
+    }
+    if ( this.pointerdownListenerAttached ) {
+      document.removeEventListener( 'pointerdown', this.handleFirstPointerDown );
+      this.pointerdownListenerAttached = false;
+    }
+  }
 
   /**
    * Returns true if a device label matches a known virtual audio loopback driver.
@@ -48,12 +89,13 @@ export class AudioEngine {
       }
 
       // If stream is dead or device mismatch, we need to re-initialize everything
-      this.close();
+      await this.close();
     }
 
     this.outputOnly = false;
     this.isLoopbackActive = false;
     this.context = createAudioContext();
+    this.registerAutoResumeListeners();
 
     try {
       // SANITIZATION: Never use { exact: 'default' }. 
@@ -122,6 +164,7 @@ export class AudioEngine {
       this.initialized = true;
     } catch ( err ) {
       this.initialized = false;
+      this.removeAutoResumeListeners();
 
       // Clean up the AudioContext if stream setup failed so we don't leak it.
       // Without this, a failed init leaves a zombie context that blocks future retries.
@@ -139,17 +182,34 @@ export class AudioEngine {
    * Initializes an output-only AudioContext when no microphone input device is available.
    */
   public async initOutputOnly (): Promise<void> {
-    if ( !this.context || this.context.state === 'closed' ) {
-      this.context = createAudioContext();
-    }
-    if ( this.context.state === 'suspended' ) {
-      await this.context.resume();
-    }
+    try {
+      if ( !this.context || this.context.state === 'closed' ) {
+        this.context = createAudioContext();
+      }
+      this.registerAutoResumeListeners();
+      if ( this.context.state === 'suspended' ) {
+        await this.context.resume();
+      }
 
-    this.setupAnalyserGraph();
-    this.outputOnly = true;
-    this.isLoopbackActive = false;
-    this.initialized = true;
+      this.setupAnalyserGraph();
+      this.outputOnly = true;
+      this.isLoopbackActive = false;
+      this.initialized = true;
+    } catch ( err ) {
+      this.initialized = false;
+      this.outputOnly = false;
+      this.removeAutoResumeListeners();
+
+      if ( this.context ) {
+        if ( this.context.state !== 'closed' ) {
+          await this.context.close();
+        }
+        this.context = null;
+      }
+
+      console.error( 'Error initializing output-only AudioEngine:', err );
+      throw err;
+    }
   }
 
   private setupAnalyserGraph (): void {
@@ -171,6 +231,7 @@ export class AudioEngine {
     this.initialized = false;
     this.outputOnly = false;
     this.isLoopbackActive = false;
+    this.removeAutoResumeListeners();
     if ( this.stream ) {
       this.stream.getTracks().forEach( track => track.stop() );
       this.stream = null;

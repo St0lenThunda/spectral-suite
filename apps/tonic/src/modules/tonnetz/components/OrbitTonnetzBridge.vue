@@ -164,7 +164,7 @@ const polarToCartesian = (cx: number, cy: number, r: number, angleDeg: number) =
 
     <!-- Interactive Dual-Ring Orbit Wheel (Outer Major + Inner Relative Minor) -->
     <div class="flex-1 flex items-center justify-center py-2">
-      <svg viewBox="0 0 300 300" class="w-full max-w-[340px] aspect-square select-none">
+      <svg viewBox="0 0 300 300" class="w-full max-w-[340px] aspect-square select-none touch-manipulation">
         <circle cx="150" cy="150" r="136" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
         <circle cx="150" cy="150" r="90" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
         <circle cx="150" cy="150" r="52" fill="rgba(15,23,42,0.85)" stroke="rgba(255,255,255,0.1)" stroke-width="1" />

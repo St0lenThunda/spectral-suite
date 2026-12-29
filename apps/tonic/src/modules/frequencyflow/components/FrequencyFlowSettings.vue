@@ -92,7 +92,7 @@ const drawerCategories = computed( () => [
         <p class="text-[11px] text-slate-500 leading-relaxed">
           Export the current spectral analysis data for external processing or documentation.
         </p>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <button
             @click="emit( 'export', 'png' )"
             class="px-4 py-8 rounded-2xl bg-slate-900 border border-emerald-500/20 hover:border-emerald-500/50 hover:bg-emerald-500/10 transition-all group flex flex-col items-center gap-3"

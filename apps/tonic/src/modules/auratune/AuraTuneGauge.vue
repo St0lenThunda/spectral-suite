@@ -22,11 +22,11 @@ const emit = defineEmits<{
 
 <template>
   <div
-    class="bg-slate-900/50 rounded-3xl p-8 border border-white/5 relative overflow-hidden flex flex-col items-center justify-between min-h-[500px]"
+    class="bg-slate-900/50 rounded-3xl p-4 sm:p-8 border border-white/5 relative overflow-hidden flex flex-col items-center justify-between min-h-[440px] sm:min-h-[500px]"
     :class="showDiagnostics ? 'lg:col-span-2' : 'lg:col-span-3'"
   >
     <!-- Top Bar: String Indicators -->
-    <div class="w-full flex justify-between px-4 mb-8 relative">
+    <div class="w-full flex flex-wrap justify-center sm:justify-between gap-2 px-1 sm:px-4 mb-6 sm:mb-8 relative">
       <!-- Initialization Overlay -->
       <div
         v-if="!isInitialized"
@@ -54,7 +54,7 @@ const emit = defineEmits<{
         :key="index"
         @click="emit( 'play-reference', string.name, string.octave )"
         :title="`Play ${string.name}${string.octave}`"
-        class="w-12 h-12 rounded-full flex items-center justify-center font-black text-xl bg-[#2a2a2a] text-stone-600 border-2 border-stone-800 transition-all duration-300 cursor-pointer hover:bg-slate-700 hover:text-white"
+        class="w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center font-black text-lg sm:text-xl bg-[#2a2a2a] text-stone-600 border-2 border-stone-800 transition-all duration-300 cursor-pointer hover:bg-slate-700 hover:text-white"
         :class="{ 'text-white border-white bg-sky-500 shadow-[0_0_20px_rgba(255,255,255,0.5)] scale-110': isInitialized && currentNote && currentNote.startsWith(string.name) }"
       >
         {{ string.name }}
@@ -62,16 +62,16 @@ const emit = defineEmits<{
     </div>
 
     <!-- Note Ruler -->
-    <div class="w-full flex items-baseline justify-center gap-12 font-mono mb-8 relative z-10">
-      <div class="text-4xl font-bold text-stone-700 opacity-50">{{ neighborNotes.prev || '--' }}</div>
+    <div class="w-full flex items-baseline justify-center gap-4 sm:gap-12 font-mono mb-6 sm:mb-8 relative z-10">
+      <div class="text-2xl sm:text-4xl font-bold text-stone-700 opacity-50">{{ neighborNotes.prev || '--' }}</div>
       <div
-        class="text-9xl font-black tracking-tighter"
+        class="text-7xl sm:text-9xl font-black tracking-tighter"
         :class="Math.abs(needlePosition) < 5 && currentNote ? 'text-emerald-400 drop-shadow-[0_0_40px_rgba(52,211,153,0.6)]' : '#0ea5e9'"
         :style="{ color: Math.abs(needlePosition) < 5 && currentNote ? '' : '#0ea5e9' }"
       >
         {{ currentNote || '--' }}
       </div>
-      <div class="text-4xl font-bold text-stone-700 opacity-50">{{ neighborNotes.next || '--' }}</div>
+      <div class="text-2xl sm:text-4xl font-bold text-stone-700 opacity-50">{{ neighborNotes.next || '--' }}</div>
     </div>
 
     <!-- Analog Gauge (SVG) -->

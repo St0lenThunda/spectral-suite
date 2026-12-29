@@ -224,7 +224,7 @@ const intervalDisplay = computed( () => {
 
           <div
             v-if=" suggestions.length > 0 "
-            class="grid grid-cols-2 gap-2"
+            class="grid grid-cols-1 sm:grid-cols-2 gap-2"
           >
             <button
               v-for=" s in suggestions "

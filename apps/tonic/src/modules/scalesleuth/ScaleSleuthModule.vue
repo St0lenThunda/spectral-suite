@@ -184,12 +184,12 @@ watch( isInitialized, ( newVal ) => {
 </script>
 
 <template>
-  <div class="p-6">
-    <header class="mb-4 flex justify-between items-end">
-      <div>
+  <div class="p-4 sm:p-6">
+    <header class="mb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div class="min-w-0">
         <button
           @click="emit( 'back' )"
-          class="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 hover:text-white transition-colors mb-4 flex items-center gap-2"
+          class="min-h-11 sm:min-h-0 text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 hover:text-white transition-colors mb-2 sm:mb-4 flex items-center gap-2"
         >
           <span>←</span> Back to Tonic
         </button>
@@ -200,8 +200,8 @@ watch( isInitialized, ( newVal ) => {
         <p class="text-slate-500 text-[10px] font-mono uppercase tracking-[0.2em] mt-1">Play notes to identify the scale
           and see it on the fretboard.</p>
       </div>
-      <div class="flex flex-col items-end gap-2">
-        <div class="flex items-center gap-4">
+      <div class="flex flex-col items-start sm:items-end gap-2">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-4">
           <IntelligenceButton
             toolId="scalesleuth"
             label="Learn & How-To"
@@ -211,7 +211,7 @@ watch( isInitialized, ( newVal ) => {
           />
           <button
             @click="clearNotes"
-            class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-lg border border-slate-700 transition-all"
+            class="min-h-11 sm:min-h-0 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-lg border border-slate-700 transition-all"
           >Reset Detective</button>
 
           <SettingsToggle
@@ -232,9 +232,10 @@ watch( isInitialized, ( newVal ) => {
       @close="isSettingsOpen = false"
     />
 
-    <div class="flex flex-col gap-6">
+    <div class="flex flex-col gap-6 min-w-0">
       <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
         <ScaleAnalysisPanel
+          class="min-w-0"
           :is-locked="isLocked"
           :current-note="currentNote"
           :pitch="pitch"
@@ -245,6 +246,7 @@ watch( isInitialized, ( newVal ) => {
         />
 
         <ScaleSuggestionsPanel
+          class="min-w-0"
           :potential-scales="potentialScales"
           :selected-scale="selectedScale"
           v-model:show-degrees="showDegrees"
@@ -256,6 +258,7 @@ watch( isInitialized, ( newVal ) => {
       </div>
 
       <ScaleFretboardPanel
+        class="min-w-0"
         :selected-scale="selectedScale"
         :scale-notes="scaleNotes"
         :detected-notes="detectedNotes"
@@ -275,20 +278,20 @@ watch( isInitialized, ( newVal ) => {
     <Transition name="toast">
       <div
         v-if="toastVisible"
-        class="fixed bottom-10 left-1/2 -translate-x-1/2 z-100 bg-indigo-600 border border-indigo-400 px-8 py-4 rounded-2xl shadow-2xl text-white font-black uppercase tracking-widest text-xs flex items-center gap-4 backdrop-blur-3xl"
+        class="fixed bottom-10 left-1/2 -translate-x-1/2 z-100 max-w-[calc(100vw-2rem)] bg-indigo-600 border border-indigo-400 px-6 sm:px-8 py-4 rounded-2xl shadow-2xl text-white font-black uppercase tracking-widest text-xs flex items-center gap-4 backdrop-blur-3xl"
       >
-        <span class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-sm">🔒</span>
+        <span class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-sm shrink-0">🔒</span>
         {{ toastMessage }}
       </div>
     </Transition>
 
     <div
       v-if="!isInitialized"
-      class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/95 backdrop-blur-md"
+      class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/95 backdrop-blur-md px-4"
     >
       <button
         @click="init()"
-        class="px-10 py-5 bg-sky-500/20 border border-sky-500/30 rounded-3xl text-sky-400 font-black uppercase tracking-widest text-sm hover:bg-sky-500/30 hover:border-sky-500/50 transition-all shadow-[0_0_40px_rgba(14,165,233,0.2)] hover:shadow-[0_0_60px_rgba(14,165,233,0.4)] flex items-center gap-4"
+        class="max-w-full px-6 sm:px-10 py-5 bg-sky-500/20 border border-sky-500/30 rounded-3xl text-sky-400 font-black uppercase tracking-widest text-sm hover:bg-sky-500/30 hover:border-sky-500/50 transition-all shadow-[0_0_40px_rgba(14,165,233,0.2)] hover:shadow-[0_0_60px_rgba(14,165,233,0.4)] flex items-center gap-4"
       >
         <div class="w-3 h-3 rounded-full bg-white animate-pulse"></div>
         Enable Microphone

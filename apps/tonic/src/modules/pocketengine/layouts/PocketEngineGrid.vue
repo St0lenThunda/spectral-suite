@@ -57,13 +57,13 @@ const emit = defineEmits(['back', 'update:isFlashEnabled', 'update:ladderIncreme
 </script>
 
 <template>
-  <div class="h-full flex flex-col gap-4 overflow-hidden">
+  <div class="h-full flex flex-col gap-4 overflow-y-auto lg:overflow-hidden">
     <!-- 
        Header and Drawer removed. Now handled by PocketEngineModule.vue
     -->
 
     <!-- The Grid -->
-    <div class="flex-1 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 overflow-y-auto custom-scrollbar pr-2 pb-10">
+    <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 overflow-y-auto custom-scrollbar pr-1 sm:pr-2 pb-10">
       
       <!-- TILE 1: Transport -->
       <div class="glass-card p-6 rounded-3xl flex flex-col justify-between border-b-4 border-emerald-500/50">
@@ -87,7 +87,7 @@ const emit = defineEmits(['back', 'update:isFlashEnabled', 'update:ladderIncreme
          <div class="grid grid-cols-2 gap-2 flex-1 items-center">
             <button v-for="(label, s) in { 1: '1/4', 2: '1/8', 3: '1/12', 4: '1/16' }" :key="s"
               @click="updateSubdivision(Math.floor(Number(s)))"
-              class="h-10 rounded-xl font-black text-[10px]"
+              class="min-h-11 sm:h-10 rounded-xl font-black text-[10px]"
               :class="subdivision === Math.floor(Number(s)) ? 'bg-white text-slate-900' : 'bg-slate-900 text-slate-500 hover:text-white'"
             >{{ label }}</button>
          </div>
@@ -97,11 +97,11 @@ const emit = defineEmits(['back', 'update:isFlashEnabled', 'update:ladderIncreme
       <div class="glass-card p-4 rounded-3xl flex flex-col gap-2 border-b-4 border-rose-500/50 min-h-[140px]">
          <div class="flex justify-between items-center mb-1">
             <div class="text-[8px] font-black text-slate-500 uppercase tracking-widest">Accent Map</div>
-            <button @click="applyPattern('backbeat')" class="text-[7px] text-rose-400 font-bold uppercase">Preset</button>
+            <button @click="applyPattern('backbeat')" class="min-h-11 sm:min-h-0 px-2 text-[7px] text-rose-400 font-bold uppercase">Preset</button>
          </div>
          <div class="flex-1 flex flex-wrap gap-1 content-start overflow-y-auto custom-scrollbar pr-1">
             <button v-for="(level, idx) in accentPattern" :key="idx" @click="cycleAccent(idx)"
-              class="w-6 h-8 rounded-md flex flex-col items-center justify-center transition-all border shrink-0"
+              class="w-8 h-11 sm:w-6 sm:h-8 rounded-md flex flex-col items-center justify-center transition-all border shrink-0"
               :class="[
                 isPlaying && (currentPulse % accentPattern.length === idx) ? 'border-rose-400' : 'border-white/5',
                 level === 3 ? 'bg-rose-500' : level === 2 ? 'bg-slate-800' : 'bg-slate-950 opacity-40'
@@ -113,7 +113,7 @@ const emit = defineEmits(['back', 'update:isFlashEnabled', 'update:ladderIncreme
       </div>
 
       <!-- TILE 5: Pocket Diagnostic -->
-      <div class="glass-card p-6 rounded-3xl col-span-2 flex flex-col gap-4 border-b-4 border-emerald-500/50" :class="{ 'bg-emerald-500/5': isFlashing }">
+      <div class="glass-card p-6 rounded-3xl col-span-1 sm:col-span-2 flex flex-col gap-4 border-b-4 border-emerald-500/50" :class="{ 'bg-emerald-500/5': isFlashing }">
          <div class="flex justify-between items-baseline">
             <div class="text-[8px] font-black text-slate-500 uppercase tracking-widest">Precision Pocket</div>
             <div class="text-xs font-black text-emerald-500">{{ tendency }}</div>
@@ -139,7 +139,7 @@ const emit = defineEmits(['back', 'update:isFlashEnabled', 'update:ladderIncreme
       <div class="glass-card p-4 rounded-3xl flex flex-col gap-4" :class="isLadderEnabled ? 'border-b-4 border-indigo-400/50' : 'opacity-50'">
          <div class="flex justify-between items-center">
             <div class="text-[8px] font-black text-slate-500 uppercase tracking-widest">Ladder</div>
-            <button @click="updateLadder" class="w-6 h-6 rounded-lg flex items-center justify-center transition-all bg-slate-900 border border-white/5 text-[10px]">
+            <button @click="updateLadder" class="w-11 h-11 sm:w-6 sm:h-6 rounded-lg flex items-center justify-center transition-all bg-slate-900 border border-white/5 text-[10px]">
                {{ isLadderEnabled ? 'ON' : 'OFF' }}
             </button>
          </div>
@@ -147,9 +147,9 @@ const emit = defineEmits(['back', 'update:isFlashEnabled', 'update:ladderIncreme
             <div class="space-y-1">
                <span class="text-[7px] text-slate-600 uppercase font-black block">Incr</span>
                <div class="flex items-center gap-2">
-                  <button @click="emit('update:ladderIncrement', Math.max(1, ladderIncrement - 1)); updateLadder()" class="text-xs">－</button>
+                  <button @click="emit('update:ladderIncrement', Math.max(1, ladderIncrement - 1)); updateLadder()" class="min-w-11 min-h-11 sm:min-w-0 sm:min-h-0 flex items-center justify-center text-xs">－</button>
                   <span class="text-xs font-black">{{ ladderIncrement }}</span>
-                  <button @click="emit('update:ladderIncrement', ladderIncrement + 1); updateLadder()" class="text-xs">＋</button>
+                  <button @click="emit('update:ladderIncrement', ladderIncrement + 1); updateLadder()" class="min-w-11 min-h-11 sm:min-w-0 sm:min-h-0 flex items-center justify-center text-xs">＋</button>
                </div>
             </div>
             <div class="space-y-1">
@@ -163,7 +163,7 @@ const emit = defineEmits(['back', 'update:isFlashEnabled', 'update:ladderIncreme
       <div class="glass-card p-4 rounded-3xl flex flex-col gap-4" :class="isStealthEnabled ? 'border-b-4 border-cyan-400/50' : 'opacity-50'">
          <div class="flex justify-between items-center">
             <div class="text-[8px] font-black text-slate-500 uppercase tracking-widest">Stealth</div>
-            <button @click="updateStealth" class="w-6 h-6 rounded-lg flex items-center justify-center transition-all bg-slate-900 border border-white/5 text-[10px]">
+            <button @click="updateStealth" class="w-11 h-11 sm:w-6 sm:h-6 rounded-lg flex items-center justify-center transition-all bg-slate-900 border border-white/5 text-[10px]">
                {{ isStealthEnabled ? 'ON' : 'OFF' }}
             </button>
          </div>
@@ -175,10 +175,10 @@ const emit = defineEmits(['back', 'update:isFlashEnabled', 'update:ladderIncreme
       </div>
 
       <!-- TILE 9: Groove Map -->
-      <div class="glass-card p-4 rounded-3xl col-span-2 row-span-2 flex flex-col gap-2">
+      <div class="glass-card p-4 rounded-3xl col-span-1 sm:col-span-2 sm:row-span-2 flex flex-col gap-2">
          <div class="flex justify-between items-center">
             <div class="text-[8px] font-black text-slate-500 uppercase tracking-widest">Groove Density</div>
-            <button @click="reset" class="text-[7px] text-rose-400 font-bold uppercase transition-all hover:text-rose-300">Reset</button>
+            <button @click="reset" class="min-h-11 sm:min-h-0 px-2 text-[7px] text-rose-400 font-bold uppercase transition-all hover:text-rose-300">Reset</button>
          </div>
          <div class="flex-1 flex items-center justify-center relative">
             <svg viewBox="0 0 200 200" class="w-full h-full max-h-[180px]">
@@ -202,7 +202,7 @@ const emit = defineEmits(['back', 'update:isFlashEnabled', 'update:ladderIncreme
          <div class="text-[8px] font-black text-indigo-400 uppercase tracking-widest">Polyrhythm</div>
          <div class="grid grid-cols-2 gap-2 flex-1 items-center">
             <button v-for="val in [0, 3, 5, 7]" :key="val" @click="updatePolyrhythm(val)"
-              class="h-10 rounded-xl font-black text-[10px]"
+              class="min-h-11 sm:h-10 rounded-xl font-black text-[10px]"
               :class="polySubdivision === val ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/20' : 'bg-slate-900 text-slate-500'"
             >{{ val === 0 ? 'OFF' : `${val}:4` }}</button>
          </div>

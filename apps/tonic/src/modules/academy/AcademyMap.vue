@@ -147,7 +147,7 @@ const getToolIcon = (lesson: Lesson): string => {
     <!-- Background Grid / Stars (Optional Polish) -->
     <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(circle, #fff 1px, transparent 1px); background-size: 40px 40px;"></div>
 
-    <svg class="w-full h-full">
+    <svg class="w-full h-full touch-none">
       <!-- Defs for glow effects -->
       <defs>
         <radialGradient id="glow-audio" cx="50%" cy="50%" r="50%">

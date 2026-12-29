@@ -321,11 +321,11 @@ const shiftFrets = ( delta: number ) => {
 <template>
   <div class="chord-forge-panel h-full flex flex-col">
     <!-- Top Controls: Config Toggle & Strum -->
-    <div class="flex items-center justify-between mb-6 px-2">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6 px-2">
       <div class="flex items-center gap-3">
         <button
           @click="showConfig = !showConfig"
-          class="w-10 h-10 rounded-xl border flex items-center justify-center transition-all"
+          class="w-11 h-11 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center transition-all"
           :class="showConfig ? 'bg-amber-500 border-amber-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-400'"
           title="Instrument Config"
         >
@@ -340,30 +340,30 @@ const shiftFrets = ( delta: number ) => {
         </div>
       </div>
 
-      <div class="flex gap-2 items-center">
+      <div class="flex flex-wrap gap-2 items-center">
         <button
           @click="clear"
-          class="px-3 py-2 rounded-lg text-[10px] font-bold uppercase text-slate-500 hover:text-white transition-colors"
+          class="min-h-11 sm:min-h-0 px-3 py-2 rounded-lg text-[10px] font-bold uppercase text-slate-500 hover:text-white transition-colors"
         >Clear</button>
 
         <!-- Fret Stepper Controls -->
         <div class="flex items-center gap-1 bg-white/5 p-1 rounded-full border border-white/10">
           <button
             @click="shiftFrets( -1 )"
-            class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-white/10 hover:text-white transition-all font-black text-xs"
+            class="w-11 h-11 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-white/10 hover:text-white transition-all font-black text-xs"
             title="Shift Frets Down"
           >-1</button>
           <span class="text-[8px] font-black text-slate-500 uppercase tracking-wider px-1">Shift</span>
           <button
             @click="shiftFrets( 1 )"
-            class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-white/10 hover:text-white transition-all font-black text-xs"
+            class="w-11 h-11 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-white/10 hover:text-white transition-all font-black text-xs"
             title="Shift Frets Up"
           >+1</button>
         </div>
 
         <button
           @click="strum"
-          class="px-6 py-2 rounded-full bg-amber-500 text-white font-black uppercase tracking-widest text-xs shadow-lg shadow-amber-500/20 hover:scale-105 active:scale-95 transition-all"
+          class="min-h-11 sm:min-h-0 px-6 py-2 rounded-full bg-amber-500 text-white font-black uppercase tracking-widest text-xs shadow-lg shadow-amber-500/20 hover:scale-105 active:scale-95 transition-all"
         >
           Strum
         </button>
@@ -374,7 +374,7 @@ const shiftFrets = ( delta: number ) => {
     <!-- Simplified for panel usage: just compact selects -->
     <div
       v-if=" showConfig "
-      class="mb-6 p-4 rounded-2xl bg-slate-800/50 border border-white/5 grid grid-cols-2 gap-4 animate-in fade-in slide-in-from-top-2"
+      class="mb-6 p-4 rounded-2xl bg-slate-800/50 border border-white/5 grid grid-cols-1 sm:grid-cols-2 gap-4 animate-in fade-in slide-in-from-top-2"
     >
       <div>
         <label class="text-[9px] uppercase font-bold text-slate-500 block mb-2">Instrument</label>
@@ -383,7 +383,7 @@ const shiftFrets = ( delta: number ) => {
             v-for=" i in ['guitar', 'bass'] "
             :key="i"
             @click="selectedInstrument = i as any"
-            class="px-3 py-2 rounded-lg text-left text-xs font-bold transition-all"
+            class="min-h-11 sm:min-h-0 px-3 py-2 rounded-lg text-left text-xs font-bold transition-all"
             :class="selectedInstrument === i ? 'bg-amber-500/20 text-amber-400' : 'text-slate-400 hover:bg-white/5'"
           >{{ i.charAt( 0 ).toUpperCase() + i.slice( 1 ) }}</button>
         </div>
@@ -395,7 +395,7 @@ const shiftFrets = ( delta: number ) => {
             v-for=" t in availableTunings.slice( 0, 3 ) "
             :key="t"
             @click="selectedTuning = t as any"
-            class="px-3 py-2 rounded-lg text-left text-xs font-bold transition-all"
+            class="min-h-11 sm:min-h-0 px-3 py-2 rounded-lg text-left text-xs font-bold transition-all"
             :class="selectedTuning === t ? 'bg-sky-500/20 text-sky-400' : 'text-slate-400 hover:bg-white/5'"
           >{{ t }}</button>
         </div>
@@ -403,9 +403,8 @@ const shiftFrets = ( delta: number ) => {
     </div>
 
     <!-- Fretboard Area -->
-    <!-- Fretboard Area -->
-    <div class="flex-1 overflow-hidden relative flex gap-6">
-      <div class="flex-1 bg-slate-900/50 rounded-2xl border border-white/5 p-4 overflow-hidden relative">
+    <div class="flex-1 overflow-y-auto md:overflow-hidden relative flex flex-col md:flex-row gap-4 md:gap-6">
+      <div class="flex-1 min-w-0 bg-slate-900/50 rounded-2xl border border-white/5 p-3 sm:p-4 overflow-hidden relative">
         <Fretboard
           :instrument="selectedInstrument"
           :tuning-preset="selectedTuning"
@@ -419,7 +418,7 @@ const shiftFrets = ( delta: number ) => {
       <!-- Maximized Content: Suggested Voicings -->
       <div
         v-if=" isMaximized "
-        class="w-60 bg-slate-900/50 rounded-2xl border border-white/5 p-4 flex flex-col animate-fade-in shrink-0"
+        class="w-full md:w-60 bg-slate-900/50 rounded-2xl border border-white/5 p-4 flex flex-col animate-fade-in shrink-0"
       >
         <h3 class="text-xs font-black uppercase tracking-widest text-slate-500 mb-4">Suggested Voicings</h3>
 

@@ -81,17 +81,17 @@ function getHitPosition(index: number, total: number, offset: number) {
 </script>
 
 <template>
-  <div class="w-full flex flex-col gap-8 items-center justify-center p-4 relative z-0">
+  <div class="w-full flex flex-col gap-4 md:gap-8 items-center justify-center p-2 sm:p-4 relative z-0">
     
     <!-- UPPER: The Precision Pocket (The "Speedometer") -->
     <div 
-      class="w-full max-w-4xl glass-card p-10 rounded-3xl border-b-8 border-emerald-500/20 shadow-2xl flex flex-col items-center gap-6" 
+      class="w-full max-w-4xl glass-card p-5 sm:p-10 rounded-3xl border-b-8 border-emerald-500/20 shadow-2xl flex flex-col items-center gap-4 md:gap-6" 
       :class="{ 'ring-8 ring-white/5': isFlashing }"
     >
       <div class="w-full space-y-4">
-        <div class="flex justify-between items-baseline px-4">
+        <div class="flex flex-wrap justify-between items-baseline gap-2 px-1 sm:px-4">
           <span class="text-[12px] font-black text-emerald-500 uppercase tracking-widest">Precision Pocket</span>
-          <span class="text-5xl font-black font-mono text-white" :class="{ 'text-emerald-400': Math.abs(timingOffset) < 15 }">
+          <span class="text-3xl sm:text-5xl font-black font-mono text-white" :class="{ 'text-emerald-400': Math.abs(timingOffset) < 15 }">
             {{ formattedTimingOffset }}
             <span class="text-sm text-slate-500 ml-1">ms</span>
           </span>
@@ -105,7 +105,7 @@ function getHitPosition(index: number, total: number, offset: number) {
           
           <!-- The Dynamic Hit Indicator -->
           <div 
-            class="absolute top-2 bottom-2 w-4 rounded-full transition-all duration-200"
+            class="absolute top-2 bottom-2 w-4 rounded-full transition-[left] duration-100 will-change-[left]"
             :class="pocketColor"
             :style="{ left: pocketPosition + '%', transform: 'translateX(-50%)' }"
           ></div>
@@ -118,18 +118,18 @@ function getHitPosition(index: number, total: number, offset: number) {
     </div>
 
     <!-- LOWER: The Groove Density & Session Stats -->
-    <div class="w-full max-w-5xl glass-card p-8 rounded-3xl border-t border-white/5 relative group">
-      <div class="flex items-center justify-between gap-12 relative z-10">
+    <div class="w-full max-w-5xl glass-card p-5 sm:p-8 rounded-3xl border-t border-white/5 relative group">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6 md:gap-12 relative z-10">
         
         <!-- Left Column: Total Hits -->
-        <div class="text-left w-48 space-y-1">
+        <div class="w-full md:w-48 text-center md:text-left space-y-1">
           <div class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Hits Logged</div>
-          <div class="text-6xl font-black font-mono text-white tracking-widest">{{ stats.total }}</div>
+          <div class="text-4xl sm:text-6xl font-black font-mono text-white tracking-widest">{{ stats.total }}</div>
           <div class="text-[8px] font-bold text-slate-600 uppercase">Total Verified Pulse Hits</div>
         </div>
 
         <!-- Center Column: The Groove Map (Radial Hit History) -->
-        <div class="flex-1 max-w-sm h-72 relative flex items-center justify-center">
+        <div class="w-full md:flex-1 max-w-sm h-56 sm:h-72 relative flex items-center justify-center">
           <svg viewBox="0 0 200 200" class="w-full h-full filter drop-shadow-lg">
             <!-- Background Rings -->
             <circle cx="100" cy="100" r="95" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="0.5" />
@@ -149,9 +149,9 @@ function getHitPosition(index: number, total: number, offset: number) {
         </div>
 
         <!-- Right Column: Precision Percentage -->
-        <div class="text-right w-48 space-y-1">
+        <div class="w-full md:w-48 text-center md:text-right space-y-1">
           <div class="text-[10px] font-black text-emerald-500 uppercase tracking-widest">Avg Precision</div>
-          <div class="text-6xl font-black font-mono text-emerald-400 tracking-tighter">{{ precisionScore }}%</div>
+          <div class="text-4xl sm:text-6xl font-black font-mono text-emerald-400 tracking-tighter">{{ precisionScore }}%</div>
           <div class="text-[8px] font-bold text-slate-600 uppercase">Avg {{ Math.round(avgOffset) }}ms Off Center</div>
         </div>
       </div>
@@ -159,7 +159,7 @@ function getHitPosition(index: number, total: number, offset: number) {
       <!-- Action Area: Session Reset -->
       <button 
         @click="emit('reset')" 
-        class="absolute bottom-6 left-8 px-6 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-[10px] font-black text-slate-400 hover:text-white uppercase tracking-widest transition-all border border-white/5 hover:border-white/10"
+        class="static md:absolute mt-4 md:mt-0 md:bottom-6 md:left-8 w-full md:w-auto min-h-11 px-6 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-[10px] font-black text-slate-400 hover:text-white uppercase tracking-widest transition-all border border-white/5 hover:border-white/10"
       >
         Reset Session Stats
       </button>
@@ -169,7 +169,8 @@ function getHitPosition(index: number, total: number, offset: number) {
 
 <style scoped>
 .glass-card {
-  backdrop-filter: blur(24px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.05);
   background: rgba(255, 255, 255, 0.02);
 }

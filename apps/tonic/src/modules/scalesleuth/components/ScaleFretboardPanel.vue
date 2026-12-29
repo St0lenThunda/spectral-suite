@@ -22,14 +22,14 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="bg-slate-800/20 rounded-3xl p-6 border border-slate-700/50 overflow-x-auto">
-    <div class="flex justify-between items-center mb-4 min-w-[600px]">
+  <div class="bg-slate-800/20 rounded-3xl p-4 sm:p-6 border border-slate-700/50 overflow-x-auto">
+    <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
       <h3 class="text-xs font-bold uppercase tracking-widest text-slate-500">Visual Fretboard</h3>
-      <div class="flex items-center gap-3">
+      <div class="flex flex-wrap items-center gap-3">
         <button
           @click="emit( 'play-scale', scaleNotes, 'current' )"
           :disabled="!selectedScale"
-          class="flex items-center gap-2 px-4 py-1.5 transition-all duration-300 transform active:scale-95 text-[10px] font-black uppercase disabled:opacity-20"
+          class="flex items-center gap-2 px-4 py-2 sm:py-1.5 min-h-11 sm:min-h-0 transition-all duration-300 transform active:scale-95 text-[10px] font-black uppercase disabled:opacity-20"
           :class="isPlaying && playingScaleName === 'current' ? 'bg-red-500 text-white rounded-lg' : 'bg-emerald-500 text-white rounded-full'"
         >
           <div class="relative w-3 h-3 flex items-center justify-center">
